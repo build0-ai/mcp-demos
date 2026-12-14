@@ -66,7 +66,11 @@ for (const t of m.tools) {
       const key = spec.as || k;
       if (spec.in === 'path') p = p.replace(`{${key}}`, encodeURIComponent(String(v)));
       else if (spec.in === 'query') query.set(key, Array.isArray(v) ? v.join(',') : String(v));
-      else body[key] = v;
+      else if (key.includes('.')) {
+        const parts = key.split('.'); let o = body;
+        for (const part of parts.slice(0, -1)) o = o[part] ??= {};
+        o[parts.at(-1)] = v;
+      } else body[key] = v;
     }
     const url = baseUrl + p + (query.toString() ? `?${query}` : '');
     const init = { method: t.method, headers: { Accept: 'application/json', ...authHeaders(), ...(m.headers || {}) } };

@@ -1,0 +1,110 @@
+{
+  "product": "Recruiterflow",
+  "serverName": "recruiterflow",
+  "baseUrl": "https://api.recruiterflow.com",
+  "auth": { "type": "header", "header": "RF-Api-Key", "env": "RECRUITERFLOW_API_KEY" },
+  "tools": [
+    {
+      "name": "list_open_jobs",
+      "title": "List open jobs",
+      "description": "List the agency's open job orders (title, client company, owner, openings). Use this first to find a job_id when the user mentions a role by name, e.g. 'the Senior PM role at Acme'.",
+      "method": "GET",
+      "path": "/api/external/job/list",
+      "fixedQuery": { "only_open": "1" },
+      "params": {
+        "items_per_page": { "in": "query", "type": "string", "description": "Page size, e.g. '25'." },
+        "current_page": { "in": "query", "type": "string", "description": "Page number starting at '1'." },
+        "include_description": { "in": "query", "type": "string", "description": "'1' to include the full job description." }
+      }
+    },
+    {
+      "name": "get_job_pipeline",
+      "title": "Job pipeline summary",
+      "description": "Show how many candidates sit in each stage of a job's pipeline (Sourced, Applied, Submitted, Interview, Offer, Hired...), plus who is in each stage. Answers 'where are we on the Acme role?' and 'who is at offer stage?'.",
+      "method": "GET",
+      "path": "/api/external/job/pipeline",
+      "params": { "job_id": { "in": "query", "type": "integer", "required": true, "description": "Job ID from list_open_jobs." } }
+    },
+    {
+      "name": "list_stage_names",
+      "title": "Pipeline stage names",
+      "description": "List the pipeline stage names configured in this Recruiterflow account. Use before moving a candidate so the stage name matches exactly.",
+      "method": "GET",
+      "path": "/api/external/job/stage_names",
+      "params": {}
+    },
+    {
+      "name": "get_candidate",
+      "title": "Get candidate",
+      "description": "Get a candidate's full profile: contact details, current title/company, jobs they are in and their stage, owner, and custom fields.",
+      "method": "GET",
+      "path": "/api/external/candidate/get",
+      "params": { "id": { "in": "query", "type": "string", "required": true, "description": "Candidate ID." } }
+    },
+    {
+      "name": "list_recent_candidates",
+      "title": "List candidates",
+      "description": "List candidates in the database, newest first, with optional notes. Good for 'who did we add this week?'.",
+      "method": "GET",
+      "path": "/api/external/candidate/list",
+      "params": {
+        "items_per_page": { "in": "query", "type": "string", "description": "Page size, e.g. '20'." },
+        "current_page": { "in": "query", "type": "string", "description": "Page number starting at '1'." },
+        "include_notes": { "in": "query", "type": "integer", "description": "1 to include notes." }
+      }
+    },
+    {
+      "name": "get_candidate_stage_history",
+      "title": "Candidate stage history",
+      "description": "Show every pipeline stage move for a candidate (which job, from/to stage, when, by whom). Answers 'how long has Jane been stuck at client submission?'.",
+      "method": "GET",
+      "path": "/api/external/candidate/activities/stage-movement/list",
+      "params": {
+        "id": { "in": "query", "type": "string", "required": true, "description": "Candidate ID." },
+        "after": { "in": "query", "type": "string", "description": "Only moves after this ISO date." }
+      }
+    },
+    {
+      "name": "move_candidate_to_stage",
+      "title": "Move candidate to a stage",
+      "description": "Move a candidate to a different stage in a job's pipeline, e.g. from 'Company Submission' to 'On-site Interview'. Always confirm the candidate, job and target stage with the user before calling.",
+      "method": "POST",
+      "path": "/api/external/candidate/move-to-stage",
+      "params": {
+        "candidate_id": { "in": "body", "as": "id", "type": "integer", "required": true, "description": "Candidate ID." },
+        "job_id": { "in": "body", "type": "integer", "required": true, "description": "Job ID." },
+        "stage_name": { "in": "body", "as": "stage.name", "type": "string", "required": true, "description": "Exact destination stage name (see list_stage_names)." }
+      }
+    },
+    {
+      "name": "add_candidate_note",
+      "title": "Add note to candidate",
+      "description": "Add a note to a candidate's record, e.g. a call summary or interview feedback the user dictates. Confirm the text with the user first.",
+      "method": "POST",
+      "path": "/api/external/candidate/notes/add",
+      "params": {
+        "candidate_id": { "in": "body", "as": "id", "type": "integer", "required": true, "description": "Candidate ID." },
+        "note": { "in": "body", "as": "value", "type": "string", "required": true, "description": "Note text." }
+      }
+    },
+    {
+      "name": "list_placements",
+      "title": "Placements for a job",
+      "description": "List placement records (hires) for a job, with fee/compensation details when detailed='1'. Answers 'what did we bill on the Acme search?'.",
+      "method": "GET",
+      "path": "/api/external/job/placement-record/list",
+      "params": {
+        "job_id": { "in": "query", "type": "string", "required": true, "description": "Job ID." },
+        "detailed": { "in": "query", "type": "string", "description": "'1' for fee and compensation detail." }
+      }
+    },
+    {
+      "name": "list_team_users",
+      "title": "List recruiters",
+      "description": "List users (recruiters) in the account with their IDs, to resolve names like 'Sarah's candidates'.",
+      "method": "GET",
+      "path": "/api/external/user/list",
+      "params": {}
+    }
+  ]
+}
