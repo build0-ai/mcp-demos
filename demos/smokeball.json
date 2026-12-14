@@ -1,0 +1,278 @@
+{
+  "product": "Smokeball",
+  "serverName": "smokeball",
+  "baseUrl": "https://api.smokeball.com",
+  "baseUrlEnv": "SMOKEBALL_BASE_URL",
+  "auth": {
+    "type": "bearer",
+    "env": "SMOKEBALL_ACCESS_TOKEN"
+  },
+  "headers": {
+    "x-api-key": "${SMOKEBALL_API_KEY}"
+  },
+  "tools": [
+    {
+      "name": "find_matters",
+      "title": "Find matters",
+      "description": "Search the firm's matters by client name, matter number or keyword, optionally only open ones. Use this first to get a matterId when the user mentions a matter by name, e.g. 'the Smith matter'. Returns matter number, title, type, clients, status and the responsible lawyer.",
+      "method": "GET",
+      "path": "/matters",
+      "params": {
+        "Search": {
+          "in": "query",
+          "type": "string",
+          "description": "Client name, matter number or keyword, e.g. 'Smith'."
+        },
+        "Status": {
+          "in": "query",
+          "type": "array",
+          "description": "Statuses to include: Open, Pending, Closed, Cancelled. Usually ['Open']."
+        },
+        "IsLead": {
+          "in": "query",
+          "type": "boolean",
+          "description": "true to search leads instead of matters."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results (default 500)."
+        },
+        "Offset": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results to skip, for paging."
+        }
+      }
+    },
+    {
+      "name": "get_matter",
+      "title": "Get matter",
+      "description": "Get one matter in full: client(s), other side, matter type, status, responsible and assisting staff, opened date, description. Example: 'Give me a summary of matter 2024-0153'.",
+      "method": "GET",
+      "path": "/matters/{matterId}",
+      "params": {
+        "matterId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        }
+      }
+    },
+    {
+      "name": "list_tasks",
+      "title": "List tasks and deadlines",
+      "description": "List tasks, optionally for one matter or only the incomplete ones. Each has a subject, due date, assignees and matter. Answers 'what's on my plate?' and 'what tasks are open on the Smith matter?'. Filter by due date yourself: keep tasks whose dueDateOnly falls in the window the user asked about.",
+      "method": "GET",
+      "path": "/tasks",
+      "params": {
+        "MatterId": {
+          "in": "query",
+          "type": "string",
+          "description": "Only tasks on this matter."
+        },
+        "IsCompleted": {
+          "in": "query",
+          "type": "boolean",
+          "description": "false for open tasks only."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results (default 500)."
+        },
+        "Offset": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results to skip, for paging."
+        }
+      }
+    },
+    {
+      "name": "list_calendar_events",
+      "title": "List calendar events",
+      "description": "List calendar events (court dates, hearings, meetings, deadlines) between two dates, optionally for one matter. Answers 'what matters have deadlines this week?' and 'what's on the calendar for the Smith matter?'. Dates are UTC, ISO format.",
+      "method": "GET",
+      "path": "/events",
+      "fixedQuery": {
+        "ExcludeDeletedEvents": "true"
+      },
+      "params": {
+        "From": {
+          "in": "query",
+          "type": "string",
+          "description": "Start, UTC, e.g. 2026-12-14T00:00:00."
+        },
+        "To": {
+          "in": "query",
+          "type": "string",
+          "description": "End, UTC, e.g. 2026-12-20T23:59:59."
+        },
+        "MatterId": {
+          "in": "query",
+          "type": "string",
+          "description": "Only events on this matter."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results."
+        }
+      }
+    },
+    {
+      "name": "list_matter_time_entries",
+      "title": "Time and fees on a matter",
+      "description": "List the time entries and fees recorded on a matter, with who, date, duration in minutes, rate, amount, and whether it has been billed (invoiceId set) or written off. Answers 'unbilled time on the Smith matter?': keep entries with no invoiceId, not written off and isBillable true, then total the amounts.",
+      "method": "GET",
+      "path": "/matters/{matterId}/fees",
+      "params": {
+        "matterId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results (default 500)."
+        },
+        "Offset": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results to skip, for paging."
+        }
+      }
+    },
+    {
+      "name": "list_matter_invoices",
+      "title": "Invoices on a matter",
+      "description": "List a matter's invoices with number, status, issue and due dates, paid date and totals. Answers 'has the Smith matter been invoiced?' and 'what's outstanding on this matter?'.",
+      "method": "GET",
+      "path": "/matters/{matterId}/invoices",
+      "params": {
+        "matterId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results."
+        }
+      }
+    },
+    {
+      "name": "list_matter_notes",
+      "title": "Matter notes",
+      "description": "List the memos (file notes) on a matter, newest information on the case. Answers 'what's the latest note on the Smith matter?'.",
+      "method": "GET",
+      "path": "/matters/{matterId}/memos",
+      "params": {
+        "matterId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        },
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results."
+        }
+      }
+    },
+    {
+      "name": "list_staff",
+      "title": "List firm staff",
+      "description": "List the firm's staff (lawyers, paralegals, assistants) with their staffId, name and email. Use to find a staffId before creating a task, e.g. 'assign it to Priya'. Filter by name yourself.",
+      "method": "GET",
+      "path": "/staff",
+      "params": {
+        "Limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results."
+        },
+        "Offset": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results to skip, for paging."
+        }
+      }
+    },
+    {
+      "name": "add_matter_note",
+      "title": "Add note to a matter",
+      "description": "Add a memo (file note) to a matter, e.g. 'Add a note to the Smith matter: client called, wants to settle'. Always confirm the matter and the exact note text with the user first.",
+      "method": "POST",
+      "path": "/matters/{matterId}/memos",
+      "params": {
+        "matterId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        },
+        "title": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Short title for the note."
+        },
+        "text": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "The note text."
+        }
+      }
+    },
+    {
+      "name": "create_task",
+      "title": "Create task on a matter",
+      "description": "Create a task on a matter assigned to a staff member, e.g. 'Remind me to file the response on the Smith matter by Friday'. Get staffId from list_staff. Always confirm the matter, subject, assignee and due date with the user first.",
+      "method": "POST",
+      "path": "/tasks",
+      "params": {
+        "matterId": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID from find_matters."
+        },
+        "staffId": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Staff member creating the task (from list_staff)."
+        },
+        "assigneeIds": {
+          "in": "body",
+          "type": "array",
+          "description": "Staff IDs to assign the task to (from list_staff)."
+        },
+        "subject": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Task title."
+        },
+        "note": {
+          "in": "body",
+          "type": "string",
+          "description": "Details."
+        },
+        "dueDateOnly": {
+          "in": "body",
+          "type": "string",
+          "description": "Due date, YYYY-MM-DD."
+        }
+      }
+    }
+  ]
+}

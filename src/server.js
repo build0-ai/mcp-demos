@@ -65,6 +65,7 @@ for (const t of m.tools) {
       if (v === undefined) continue;
       const key = spec.as || k;
       if (spec.in === 'path') p = p.replace(`{${key}}`, encodeURIComponent(String(v)));
+      else if (spec.in === 'segment') p += '/' + encodeURIComponent(key) + '/' + encodeURIComponent(String(v));
       else if (spec.in === 'query') query.set(key, Array.isArray(v) ? v.join(',') : String(v));
       else if (key.includes('.')) {
         const parts = key.split('.'); let o = body;
@@ -72,8 +73,9 @@ for (const t of m.tools) {
         o[parts.at(-1)] = v;
       } else body[key] = v;
     }
+    if (m.auth?.type === 'query' && process.env[m.auth.env]) query.set(m.auth.param || 'apikey', process.env[m.auth.env]);
     const url = baseUrl + p + (query.toString() ? `?${query}` : '');
-    const init = { method: t.method, headers: { Accept: 'application/json', ...authHeaders(), ...(m.headers || {}) } };
+    const init = { method: t.method, headers: { Accept: 'application/json', ...authHeaders(), ...Object.fromEntries(Object.entries(m.headers || {}).map(([k, v]) => [k, String(v).replace(/\$\{(\w+)\}/g, (_, e) => process.env[e] || '')])) } };
     if (!['GET', 'DELETE'].includes(t.method)) {
       init.headers['Content-Type'] = 'application/json';
       init.body = JSON.stringify(t.bodyWrap ? { [t.bodyWrap]: body } : body);

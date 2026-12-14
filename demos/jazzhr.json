@@ -1,0 +1,120 @@
+{
+  "product": "JazzHR",
+  "serverName": "jazzhr",
+  "baseUrl": "https://api.resumatorapi.com/v1",
+  "auth": { "type": "query", "param": "apikey", "env": "JAZZHR_API_KEY" },
+  "tools": [
+    {
+      "name": "list_jobs",
+      "title": "List jobs",
+      "description": "List job postings, filtered by status, title, department, city or open date. Returns title, department, location, status, hiring lead and open date. Use this first to find a job id when the user names a role, e.g. 'the warehouse job'. Use status 'Open' for current openings.",
+      "method": "GET",
+      "path": "/jobs",
+      "params": {
+        "status": { "in": "segment", "type": "string", "description": "Job status, e.g. 'Open'." },
+        "title": { "in": "segment", "type": "string", "description": "Job title text, e.g. 'warehouse'." },
+        "department": { "in": "segment", "type": "string", "description": "Department name." },
+        "city": { "in": "segment", "type": "string", "description": "City." },
+        "state": { "in": "segment", "type": "string", "description": "State." },
+        "from_open_date": { "in": "segment", "type": "string", "description": "Opened on or after, YYYY-MM-DD." },
+        "page": { "in": "segment", "type": "integer", "description": "Page number from 1 (100 results per page)." }
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Get job",
+      "description": "Get one job posting in full: description, requirements, location, salary range, hiring lead, workflow and status.",
+      "method": "GET",
+      "path": "/jobs/{job_id}",
+      "params": { "job_id": { "in": "path", "type": "string", "required": true, "description": "Job ID from list_jobs." } }
+    },
+    {
+      "name": "list_applicants",
+      "title": "List applicants",
+      "description": "List applicants, filtered by job, apply date range, name, rating or workflow status. Answers 'how many applicants for the warehouse job this week?' (pass job_id and from_apply_date = Monday, then count) and 'who applied today?'. Get job_id from list_jobs. Returns name, email, phone, job, apply date and current status.",
+      "method": "GET",
+      "path": "/applicants",
+      "params": {
+        "job_id": { "in": "segment", "type": "string", "description": "Only applicants to this job." },
+        "from_apply_date": { "in": "segment", "type": "string", "description": "Applied on or after, YYYY-MM-DD." },
+        "to_apply_date": { "in": "segment", "type": "string", "description": "Applied on or before, YYYY-MM-DD." },
+        "name": { "in": "segment", "type": "string", "description": "Any part of first or last name." },
+        "status": { "in": "segment", "type": "string", "description": "Workflow status ID (see list_workflows)." },
+        "rating": { "in": "segment", "type": "integer", "description": "Rating 1-5." },
+        "page": { "in": "segment", "type": "integer", "description": "Page number from 1 (100 results per page)." }
+      }
+    },
+    {
+      "name": "get_applicant",
+      "title": "Get applicant",
+      "description": "Get an applicant's full profile: contact details, address, source, resume text, answers to the application questions and the jobs they applied to.",
+      "method": "GET",
+      "path": "/applicants/{applicant_id}",
+      "params": { "applicant_id": { "in": "path", "type": "string", "required": true, "description": "Applicant ID from list_applicants." } }
+    },
+    {
+      "name": "list_job_pipeline",
+      "title": "Job pipeline",
+      "description": "List applicant-to-job links for a job: each applicant with their current workflow step and rating. Use to see where candidates sit in the pipeline, e.g. 'who's at the interview stage for the warehouse job?'. Pass workflow_step_id (from list_workflows) to see one stage.",
+      "method": "GET",
+      "path": "/applicants2jobs",
+      "params": {
+        "job_id": { "in": "segment", "type": "string", "required": true, "description": "Job ID from list_jobs." },
+        "workflow_step_id": { "in": "segment", "type": "string", "description": "Only applicants at this workflow step." },
+        "rating": { "in": "segment", "type": "integer", "description": "Only this rating, 0-5." },
+        "page": { "in": "segment", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "list_workflows",
+      "title": "Hiring workflows and stages",
+      "description": "List the hiring workflows and their steps (New, Screening, Interview, Offer, Hired...) with step IDs. Use before moving an applicant so the stage ID matches exactly.",
+      "method": "GET",
+      "path": "/workflows",
+      "params": { "page": { "in": "segment", "type": "integer", "description": "Page number from 1." } }
+    },
+    {
+      "name": "list_recent_hires",
+      "title": "List hires",
+      "description": "List candidates who were hired. Answers 'who did we hire recently?'.",
+      "method": "GET",
+      "path": "/hires",
+      "params": { "page": { "in": "segment", "type": "integer", "description": "Page number from 1." } }
+    },
+    {
+      "name": "list_users",
+      "title": "List team members",
+      "description": "List JazzHR users (recruiters, managers, administrators) with their user IDs. Use to resolve a hiring manager or recruiter name to an ID.",
+      "method": "GET",
+      "path": "/users",
+      "params": {
+        "name": { "in": "segment", "type": "string", "description": "Name of the user." },
+        "type": { "in": "segment", "type": "string", "description": "Administrator, Manager, User or Recruiter." }
+      }
+    },
+    {
+      "name": "add_applicant_note",
+      "title": "Add note to applicant",
+      "description": "Add a note to an applicant's record, e.g. 'Log a note on Dana Reyes: great phone screen, available to start Jan 5'. Always confirm the applicant and the exact note text with the user first.",
+      "method": "POST",
+      "path": "/notes",
+      "params": {
+        "applicant_id": { "in": "body", "type": "string", "required": true, "description": "Applicant ID from list_applicants." },
+        "contents": { "in": "body", "type": "string", "required": true, "description": "The note text." },
+        "user_id": { "in": "body", "type": "string", "description": "ID of the user the note is from (list_users)." }
+      }
+    },
+    {
+      "name": "move_applicant_to_stage",
+      "title": "Move applicant to a stage",
+      "description": "Move an applicant to a different workflow step for a job, e.g. 'Move Dana Reyes to Interview for the warehouse job'. Get the step ID from list_workflows. Always confirm the applicant, job and target stage with the user before calling.",
+      "method": "POST",
+      "path": "/applicants2jobs",
+      "params": {
+        "applicant_id": { "in": "body", "type": "string", "required": true, "description": "Applicant ID." },
+        "job_id": { "in": "body", "type": "string", "required": true, "description": "Job ID." },
+        "workflow_step_id": { "in": "body", "type": "string", "required": true, "description": "Destination step ID from list_workflows." }
+      }
+    }
+  ]
+}

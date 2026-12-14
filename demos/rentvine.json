@@ -1,0 +1,139 @@
+{
+  "product": "Rentvine",
+  "serverName": "rentvine",
+  "baseUrl": "https://example.rentvine.com/api/manager",
+  "baseUrlEnv": "RENTVINE_BASE_URL",
+  "auth": { "type": "basic", "basicFormat": "{secret}", "env": "RENTVINE_CREDENTIALS" },
+  "tools": [
+    {
+      "name": "search_properties",
+      "title": "Search properties",
+      "description": "Find properties by name, street address, city or owner/portfolio name, with unit counts and vacancy. Use this first to get a propertyID when the user mentions an address, e.g. '12 Elm St'. Set isVacant to '1' to list vacant single-family homes.",
+      "method": "GET",
+      "path": "/properties/search",
+      "fixedQuery": { "isActive": "1" },
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Text to match in property name, address, city, postal code or portfolio name, e.g. '12 Elm'." },
+        "isVacant": { "in": "query", "type": "string", "description": "'1' for single-family properties with no current lease." },
+        "city": { "in": "query", "type": "string", "description": "Filter by city." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Items per page (default 25)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "list_leases",
+      "title": "Find leases",
+      "description": "List leases, each with its unit and property. Search by unit address or tenant name, or filter by property. Answers 'who lives at 12 Elm St unit 3?' and 'show me the Johnson lease'. Use leaseID from here with get_lease.",
+      "method": "GET",
+      "path": "/leases",
+      "fixedQuery": { "includes": "unit,property" },
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Unit address or tenant name." },
+        "propertyID": { "in": "query", "type": "integer", "description": "Only leases on this property (from search_properties)." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Items per page (default 25)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "get_lease",
+      "title": "Get lease",
+      "description": "Get one lease in full: dates, status, rent terms and, with includes, its tenants, unit, property and balances. Example: 'When does the Johnson lease end and what is their balance?'",
+      "method": "GET",
+      "path": "/leases/{leaseID}",
+      "params": {
+        "leaseID": { "in": "path", "type": "integer", "required": true, "description": "Lease ID from list_leases." },
+        "includes": { "in": "query", "type": "string", "description": "Comma-separated extras with no spaces, e.g. 'tenants,unit,property,balances'. See the Rentvine API docs for available includes." }
+      }
+    },
+    {
+      "name": "list_expiring_leases",
+      "title": "Leases by end date",
+      "description": "List all ACTIVE leases with their start and end dates, tenants, property and unit. Use for 'which leases expire in the next 60 days?' or renewal planning: fetch with a large pageSize (e.g. 500), then pick the leases whose lease.endDate falls in the window the user asks about.",
+      "method": "GET",
+      "path": "/leases/export",
+      "fixedQuery": { "primaryLeaseStatusIDs[]": "2" },
+      "params": {
+        "pageSize": { "in": "query", "type": "integer", "description": "Rows per page. Use 500 to see everything in one call." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "list_past_due_tenants",
+      "title": "Who is behind on rent",
+      "description": "List active leases with their balances (unpaid total, past-due total, past-due rent) and each unpaid charge, with tenant, property and unit. Use for 'who's behind on rent?' and 'who owes us more than $1,000?': fetch with pageSize 500 and keep leases where balances.pastDueTotalAmount is above zero, biggest first.",
+      "method": "GET",
+      "path": "/leases/export",
+      "fixedQuery": { "primaryLeaseStatusIDs[]": "2" },
+      "params": {
+        "pageSize": { "in": "query", "type": "integer", "description": "Rows per page. Use 500 to see everything in one call." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "search_tenants",
+      "title": "Search tenants",
+      "description": "Find tenants by name, email, phone or address. Example: 'Look up Maria Lopez' or 'Find the tenant with email jane@example.com'.",
+      "method": "GET",
+      "path": "/tenants/search",
+      "params": {
+        "search": { "in": "query", "type": "string", "required": true, "description": "Name, email, phone or address text." },
+        "isActive": { "in": "query", "type": "string", "description": "'1' active tenants only." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Items per page (default 25)." }
+      }
+    },
+    {
+      "name": "list_work_orders",
+      "title": "List maintenance work orders",
+      "description": "List maintenance work orders with status, days open, vendor and amounts billed. Filter by property or unit and search the description. Answers 'open maintenance work orders at 12 Elm St?' and 'any leak or HVAC requests this month?'. Look up propertyID with search_properties first and status names with list_work_order_statuses, then keep rows whose status is not completed or closed.",
+      "method": "GET",
+      "path": "/maintenance/work-orders/search",
+      "params": {
+        "propertyID": { "in": "query", "type": "integer", "description": "Only this property's work orders (from search_properties)." },
+        "unitID": { "in": "query", "type": "integer", "description": "Only this unit's work orders." },
+        "leaseID": { "in": "query", "type": "integer", "description": "Only work orders linked to this lease." },
+        "search": { "in": "query", "type": "string", "description": "Text in the number, description or vendor instructions, e.g. 'water heater'." },
+        "dateTimeModifiedMin": { "in": "query", "type": "string", "description": "Only work orders modified on or after this date, YYYY-MM-DD." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Items per page (default 25)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "list_work_order_statuses",
+      "title": "Work order statuses",
+      "description": "List the work order statuses configured in this Rentvine account (New, In Progress, Completed, custom ones) with their IDs. Use before creating or updating a work order so the status matches exactly, or to tell which statuses count as open.",
+      "method": "GET",
+      "path": "/maintenance/work-order/statuses",
+      "params": {}
+    },
+    {
+      "name": "create_work_order",
+      "title": "Create maintenance work order",
+      "description": "Create a new maintenance work order for a property or unit, e.g. 'Log a leaking kitchen faucet at 12 Elm St unit 3, high priority'. It is created internal-only: not shared with the tenant or owner and not owner-approved. Always confirm the property, unit, description and priority with the user first.",
+      "method": "POST",
+      "path": "/maintenance/work-orders",
+      "fixedBody": { "isInternal": 1, "isOwnerApproved": 0, "isSharedWithTenant": 0, "isSharedWithOwner": 0 },
+      "params": {
+        "propertyID": { "in": "body", "type": "integer", "required": true, "description": "Property ID (from search_properties)." },
+        "unitID": { "in": "body", "type": "integer", "description": "Unit ID, if the issue is in a specific unit." },
+        "leaseID": { "in": "body", "type": "integer", "description": "Lease ID if the unit is occupied (from list_leases)." },
+        "description": { "in": "body", "type": "string", "required": true, "description": "What needs fixing, in plain words." },
+        "priorityID": { "in": "body", "type": "integer", "required": true, "description": "1 Low, 2 Medium, 3 High." },
+        "workOrderStatusID": { "in": "body", "type": "integer", "required": true, "description": "Initial status ID from list_work_order_statuses (the 'new' status)." },
+        "isVacant": { "in": "body", "type": "integer", "required": true, "description": "1 if the unit is vacant, else 0." },
+        "dateDue": { "in": "body", "type": "string", "description": "Due date, YYYY-MM-DD." }
+      }
+    },
+    {
+      "name": "update_work_order_status",
+      "title": "Change work order status",
+      "description": "Change a work order's status, e.g. mark it In Progress or Completed. Always confirm the work order and the new status with the user before calling.",
+      "method": "POST",
+      "path": "/maintenance/work-orders/{workOrderID}",
+      "params": {
+        "workOrderID": { "in": "path", "type": "integer", "required": true, "description": "Work order ID from list_work_orders." },
+        "workOrderStatusID": { "in": "body", "type": "integer", "required": true, "description": "New status ID from list_work_order_statuses." },
+        "closingDescription": { "in": "body", "type": "string", "description": "Resolution note when closing." }
+      }
+    }
+  ]
+}
