@@ -1,0 +1,485 @@
+{
+  "product": "Swagger Petstore - OpenAPI 3.0",
+  "serverName": "petstore-mcp",
+  "baseUrl": "https://petstore3.swagger.io/api/v3",
+  "auth": {},
+  "tools": [
+    {
+      "name": "add_pet",
+      "title": "Add a new pet to the store.",
+      "description": "Add a new pet to the store.",
+      "method": "POST",
+      "path": "/pet",
+      "params": {
+        "id": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "name": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        "category": {
+          "in": "body",
+          "type": "object",
+          "required": false,
+          "description": ""
+        },
+        "photoUrls": {
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": ""
+        },
+        "tags": {
+          "in": "body",
+          "type": "array",
+          "required": false,
+          "description": ""
+        },
+        "status": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "pet status in the store"
+        }
+      }
+    },
+    {
+      "name": "update_pet",
+      "title": "Update an existing pet.",
+      "description": "Update an existing pet by Id.",
+      "method": "PUT",
+      "path": "/pet",
+      "params": {
+        "id": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "name": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": ""
+        },
+        "category": {
+          "in": "body",
+          "type": "object",
+          "required": false,
+          "description": ""
+        },
+        "photoUrls": {
+          "in": "body",
+          "type": "array",
+          "required": true,
+          "description": ""
+        },
+        "tags": {
+          "in": "body",
+          "type": "array",
+          "required": false,
+          "description": ""
+        },
+        "status": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "pet status in the store"
+        }
+      }
+    },
+    {
+      "name": "find_pets_by_status",
+      "title": "Finds Pets by status.",
+      "description": "Multiple status values can be provided with comma separated strings.",
+      "method": "GET",
+      "path": "/pet/findByStatus",
+      "params": {
+        "status": {
+          "in": "query",
+          "as": "status",
+          "type": "string",
+          "required": true,
+          "description": "Status values that need to be considered for filter"
+        }
+      }
+    },
+    {
+      "name": "find_pets_by_tags",
+      "title": "Finds Pets by tags.",
+      "description": "Multiple tags can be provided with comma separated strings. Use tag1, tag2, tag3 for testing.",
+      "method": "GET",
+      "path": "/pet/findByTags",
+      "params": {
+        "tags": {
+          "in": "query",
+          "as": "tags",
+          "type": "array",
+          "required": true,
+          "description": "Tags to filter by"
+        }
+      }
+    },
+    {
+      "name": "get_pet_by_id",
+      "title": "Find pet by ID.",
+      "description": "Returns a single pet.",
+      "method": "GET",
+      "path": "/pet/{petId}",
+      "params": {
+        "petId": {
+          "in": "path",
+          "as": "petId",
+          "type": "integer",
+          "required": true,
+          "description": "ID of pet to return"
+        }
+      }
+    },
+    {
+      "name": "update_pet_with_form",
+      "title": "Updates a pet in the store with form data.",
+      "description": "Updates a pet resource based on the form data.",
+      "method": "POST",
+      "path": "/pet/{petId}",
+      "params": {
+        "petId": {
+          "in": "path",
+          "as": "petId",
+          "type": "integer",
+          "required": true,
+          "description": "ID of pet that needs to be updated"
+        },
+        "name": {
+          "in": "query",
+          "as": "name",
+          "type": "string",
+          "required": false,
+          "description": "Name of pet that needs to be updated"
+        },
+        "status": {
+          "in": "query",
+          "as": "status",
+          "type": "string",
+          "required": false,
+          "description": "Status of pet that needs to be updated"
+        }
+      }
+    },
+    {
+      "name": "delete_pet",
+      "title": "Deletes a pet.",
+      "description": "Delete a pet.",
+      "method": "DELETE",
+      "path": "/pet/{petId}",
+      "params": {
+        "petId": {
+          "in": "path",
+          "as": "petId",
+          "type": "integer",
+          "required": true,
+          "description": "Pet id to delete"
+        }
+      }
+    },
+    {
+      "name": "upload_file",
+      "title": "Uploads an image.",
+      "description": "Upload image of the pet.",
+      "method": "POST",
+      "path": "/pet/{petId}/uploadImage",
+      "params": {
+        "petId": {
+          "in": "path",
+          "as": "petId",
+          "type": "integer",
+          "required": true,
+          "description": "ID of pet to update"
+        },
+        "additionalMetadata": {
+          "in": "query",
+          "as": "additionalMetadata",
+          "type": "string",
+          "required": false,
+          "description": "Additional Metadata"
+        }
+      }
+    },
+    {
+      "name": "get_inventory",
+      "title": "Returns pet inventories by status.",
+      "description": "Returns a map of status codes to quantities.",
+      "method": "GET",
+      "path": "/store/inventory",
+      "params": {}
+    },
+    {
+      "name": "place_order",
+      "title": "Place an order for a pet.",
+      "description": "Place a new order in the store.",
+      "method": "POST",
+      "path": "/store/order",
+      "params": {
+        "id": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "petId": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "quantity": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "shipDate": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "status": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": "Order Status"
+        },
+        "complete": {
+          "in": "body",
+          "type": "boolean",
+          "required": false,
+          "description": ""
+        }
+      }
+    },
+    {
+      "name": "get_order_by_id",
+      "title": "Find purchase order by ID.",
+      "description": "For valid response try integer IDs with value <= 5 or > 10. Other values will generate exceptions.",
+      "method": "GET",
+      "path": "/store/order/{orderId}",
+      "params": {
+        "orderId": {
+          "in": "path",
+          "as": "orderId",
+          "type": "integer",
+          "required": true,
+          "description": "ID of order that needs to be fetched"
+        }
+      }
+    },
+    {
+      "name": "delete_order",
+      "title": "Delete purchase order by identifier.",
+      "description": "For valid response try integer IDs with value < 1000. Anything above 1000 or non-integers will generate API errors.",
+      "method": "DELETE",
+      "path": "/store/order/{orderId}",
+      "params": {
+        "orderId": {
+          "in": "path",
+          "as": "orderId",
+          "type": "integer",
+          "required": true,
+          "description": "ID of the order that needs to be deleted"
+        }
+      }
+    },
+    {
+      "name": "create_user",
+      "title": "Create user.",
+      "description": "This can only be done by the logged in user.",
+      "method": "POST",
+      "path": "/user",
+      "params": {
+        "id": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "username": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "firstName": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "lastName": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "email": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "password": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "phone": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "userStatus": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": "User Status"
+        }
+      }
+    },
+    {
+      "name": "create_users_with_list_input",
+      "title": "Creates list of users with given input array.",
+      "description": "Creates list of users with given input array.",
+      "method": "POST",
+      "path": "/user/createWithList",
+      "params": {}
+    },
+    {
+      "name": "login_user",
+      "title": "Logs user into the system.",
+      "description": "Log into the system.",
+      "method": "GET",
+      "path": "/user/login",
+      "params": {
+        "username": {
+          "in": "query",
+          "as": "username",
+          "type": "string",
+          "required": false,
+          "description": "The user name for login"
+        },
+        "password": {
+          "in": "query",
+          "as": "password",
+          "type": "string",
+          "required": false,
+          "description": "The password for login in clear text"
+        }
+      }
+    },
+    {
+      "name": "logout_user",
+      "title": "Logs out current logged in user session.",
+      "description": "Log user out of the system.",
+      "method": "GET",
+      "path": "/user/logout",
+      "params": {}
+    },
+    {
+      "name": "get_user_by_name",
+      "title": "Get user by user name.",
+      "description": "Get user detail based on username.",
+      "method": "GET",
+      "path": "/user/{username}",
+      "params": {
+        "username": {
+          "in": "path",
+          "as": "username",
+          "type": "string",
+          "required": true,
+          "description": "The name that needs to be fetched. Use user1 for testing"
+        }
+      }
+    },
+    {
+      "name": "update_user",
+      "title": "Update user resource.",
+      "description": "This can only be done by the logged in user.",
+      "method": "PUT",
+      "path": "/user/{username}",
+      "params": {
+        "username": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "id": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": ""
+        },
+        "firstName": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "lastName": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "email": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "password": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "phone": {
+          "in": "body",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        "userStatus": {
+          "in": "body",
+          "type": "integer",
+          "required": false,
+          "description": "User Status"
+        }
+      }
+    },
+    {
+      "name": "delete_user",
+      "title": "Delete user resource.",
+      "description": "This can only be done by the logged in user.",
+      "method": "DELETE",
+      "path": "/user/{username}",
+      "params": {
+        "username": {
+          "in": "path",
+          "as": "username",
+          "type": "string",
+          "required": true,
+          "description": "The name that needs to be deleted"
+        }
+      }
+    }
+  ]
+}
