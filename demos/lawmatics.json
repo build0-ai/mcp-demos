@@ -1,0 +1,248 @@
+{
+  "product": "Lawmatics",
+  "serverName": "lawmatics",
+  "baseUrl": "https://api.lawmatics.com/v1",
+  "auth": {
+    "type": "bearer",
+    "env": "LAWMATICS_ACCESS_TOKEN"
+  },
+  "tools": [
+    {
+      "name": "list_matters",
+      "title": "List matters / leads",
+      "description": "List matters (Lawmatics calls leads and cases 'prospects'), newest first. Optionally filter by one field, e.g. filter_by='practice_area_id' filter_on='4', or filter_by='created_at' filter_with='>=' filter_on='2026-12-01'. Answers 'what new leads came in this week?' and 'show me all estate planning matters'. Only one filter per request.",
+      "method": "GET",
+      "path": "/prospects",
+      "params": {
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1."
+        },
+        "fields": {
+          "in": "query",
+          "type": "string",
+          "description": "Comma list of fields to return, e.g. 'first_name,last_name,email,practice_area,sub_status,created_at', or 'all'."
+        },
+        "sort_by": {
+          "in": "query",
+          "type": "string",
+          "description": "id, created_at or updated_at."
+        },
+        "sort_order": {
+          "in": "query",
+          "type": "string",
+          "description": "asc or desc (default desc)."
+        },
+        "filter_by": {
+          "in": "query",
+          "type": "string",
+          "description": "Field to filter on, e.g. 'practice_area_id', 'sub_status_id', 'created_at'."
+        },
+        "filter_on": {
+          "in": "query",
+          "type": "string",
+          "description": "Value to match (use % wildcards for text)."
+        },
+        "filter_with": {
+          "in": "query",
+          "type": "string",
+          "description": "Operator: =, !=, <, <=, >, >=, like, ilike, null, not_null."
+        }
+      }
+    },
+    {
+      "name": "get_matter",
+      "title": "Get matter",
+      "description": "Get one matter/lead in full: contact details, practice area, status, source, assigned attorney and staff, tags and custom fields. Use the id from list_matters or a contact lookup.",
+      "method": "GET",
+      "path": "/prospects/{id}",
+      "fixedQuery": {
+        "fields": "all"
+      },
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "integer",
+          "required": true,
+          "description": "Matter ID."
+        }
+      }
+    },
+    {
+      "name": "list_matter_activity",
+      "title": "Matter activity timeline",
+      "description": "Show the activity timeline for a matter: emails sent, forms submitted, status changes, notes. Answers 'what has happened with the Alvarez lead?' and 'did they sign the retainer?'.",
+      "method": "GET",
+      "path": "/activities",
+      "fixedQuery": {
+        "filter_by": "matter_id"
+      },
+      "params": {
+        "matter_id": {
+          "in": "query",
+          "as": "filter_on",
+          "type": "integer",
+          "required": true,
+          "description": "Matter ID."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1."
+        }
+      }
+    },
+    {
+      "name": "find_contact_by_name",
+      "title": "Find contact by name",
+      "description": "Look up a contact by name, e.g. 'Maria Alvarez'. Use first when the user names a person, then use their matters. Answers 'pull up Maria Alvarez'.",
+      "method": "GET",
+      "path": "/contacts/find_by_name/{name}",
+      "params": {
+        "name": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Full or partial contact name."
+        }
+      }
+    },
+    {
+      "name": "find_contact_by_email",
+      "title": "Find contact by email",
+      "description": "Look up a contact by exact email address. Answers 'is jdoe@example.com already in our system?'.",
+      "method": "GET",
+      "path": "/contacts/find_by_email/{email}",
+      "params": {
+        "email": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Email address."
+        }
+      }
+    },
+    {
+      "name": "find_contact_by_phone",
+      "title": "Find contact by phone",
+      "description": "Look up a contact by phone number. Answers 'who is calling from 555-123-1234?' and duplicate checks before intake.",
+      "method": "GET",
+      "path": "/contacts/find_by_phone/{phone}",
+      "params": {
+        "phone": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Phone number, e.g. '5551231234'."
+        }
+      }
+    },
+    {
+      "name": "list_tasks",
+      "title": "List tasks",
+      "description": "List tasks (follow-ups, to-dos) across matters. Filter with filter_by='done' filter_on='false' for open tasks. Answers 'what follow-ups are open?'.",
+      "method": "GET",
+      "path": "/tasks",
+      "params": {
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1."
+        },
+        "fields": {
+          "in": "query",
+          "type": "string",
+          "description": "Comma list of fields, or 'all'."
+        },
+        "filter_by": {
+          "in": "query",
+          "type": "string",
+          "description": "Field to filter on, e.g. 'done'."
+        },
+        "filter_on": {
+          "in": "query",
+          "type": "string",
+          "description": "Value to match."
+        }
+      }
+    },
+    {
+      "name": "list_events",
+      "title": "List events / consultations",
+      "description": "List calendar events such as consultations and court dates. Answers 'what consultations are booked this week?'.",
+      "method": "GET",
+      "path": "/events",
+      "params": {
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1."
+        },
+        "fields": {
+          "in": "query",
+          "type": "string",
+          "description": "Comma list of fields, or 'all'."
+        },
+        "filter_by": {
+          "in": "query",
+          "type": "string",
+          "description": "e.g. 'start_date'."
+        },
+        "filter_on": {
+          "in": "query",
+          "type": "string",
+          "description": "Value to match."
+        },
+        "filter_with": {
+          "in": "query",
+          "type": "string",
+          "description": "Operator, e.g. '>='."
+        }
+      }
+    },
+    {
+      "name": "list_practice_areas",
+      "title": "List practice areas",
+      "description": "List practice areas with IDs (Estate Planning, Family Law...). Use to resolve a name into practice_area_id for filtering or creating matters.",
+      "method": "GET",
+      "path": "/practice_areas",
+      "params": {}
+    },
+    {
+      "name": "create_task",
+      "title": "Create task on a matter",
+      "description": "Create a follow-up task attached to a matter, e.g. 'call Maria back Friday'. Always confirm the matter, wording and due date with the user first.",
+      "method": "POST",
+      "path": "/tasks",
+      "params": {
+        "name": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Task title."
+        },
+        "description": {
+          "in": "body",
+          "type": "string",
+          "description": "Details."
+        },
+        "due_date": {
+          "in": "body",
+          "type": "string",
+          "description": "Due date, MM/DD/YYYY."
+        },
+        "matter_id": {
+          "in": "body",
+          "as": "taskable_id",
+          "type": "integer",
+          "required": true,
+          "description": "Matter ID to attach to."
+        }
+      },
+      "fixedBody": {
+        "taskable_type": "Prospect"
+      }
+    }
+  ]
+}

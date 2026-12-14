@@ -1,0 +1,291 @@
+{
+  "product": "Workiz",
+  "serverName": "workiz",
+  "baseUrl": "https://api.workiz.com/crm/api",
+  "auth": {
+    "type": "bearer",
+    "env": "WORKIZ_API_TOKEN"
+  },
+  "tools": [
+    {
+      "name": "search",
+      "title": "Search jobs, leads, clients, invoices",
+      "description": "Search by any text (name, phone, address, job number) across jobs, leads, clients and invoices. Use first when the user names a customer or job. Answers 'find the Martinez water heater job'.",
+      "method": "GET",
+      "path": "/v2/search",
+      "params": {
+        "term": {
+          "in": "query",
+          "type": "string",
+          "description": "Search text.",
+          "required": true
+        },
+        "type": {
+          "in": "query",
+          "type": "string",
+          "description": "Optional: job, lead, client or invoice."
+        },
+        "limit": {
+          "in": "query",
+          "type": "integer",
+          "description": "Max results, e.g. 10."
+        }
+      }
+    },
+    {
+      "name": "list_jobs",
+      "title": "List jobs",
+      "description": "List jobs with customer, status, scheduled time, job type and assigned techs. Use isOpen=true for work not yet Done/Canceled and the date filters for a day or range, e.g. dateProperty=date, dateOperator=between, date=2026-12-14_2026-12-14 for today's schedule. Answers 'what is on the schedule today?' and 'which jobs are still open?'.",
+      "method": "GET",
+      "path": "/v2/jobs",
+      "params": {
+        "isOpen": {
+          "in": "query",
+          "type": "boolean",
+          "description": "true for open jobs only, false for closed (Done/Canceled)."
+        },
+        "dateProperty": {
+          "in": "query",
+          "type": "string",
+          "description": "Which date to filter on: created, updated, date (scheduled) or endDate."
+        },
+        "dateOperator": {
+          "in": "query",
+          "type": "string",
+          "description": "prev (before), next (after) or between."
+        },
+        "date": {
+          "in": "query",
+          "type": "string",
+          "description": "YYYY-MM-DD, or 'YYYY-MM-DD_YYYY-MM-DD' for between."
+        },
+        "field": {
+          "in": "query",
+          "type": "string",
+          "description": "Sort field: created, updated, statusUpdated."
+        },
+        "order": {
+          "in": "query",
+          "type": "string",
+          "description": "ASC or DESC."
+        },
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Get job",
+      "description": "Get one job in full: customer, address, status and sub-status, scheduled time, line items, totals, assigned team, custom fields.",
+      "method": "GET",
+      "path": "/v2/jobs/{id}",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Job ID from list_jobs or search."
+        }
+      }
+    },
+    {
+      "name": "list_job_notes",
+      "title": "Job notes",
+      "description": "List the notes on a job (tech notes, dispatcher notes). Answers 'what did the tech write on the Martinez job?'.",
+      "method": "GET",
+      "path": "/v2/jobs/{jobId}/notes",
+      "params": {
+        "jobId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Job ID."
+        },
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    },
+    {
+      "name": "list_leads",
+      "title": "List leads",
+      "description": "List leads with contact, source, status and created date. Use isOpen=true for leads still being worked. Answers 'what new leads came in this week?' and 'which leads haven't been converted?'.",
+      "method": "GET",
+      "path": "/v2/leads",
+      "params": {
+        "isOpen": {
+          "in": "query",
+          "type": "boolean",
+          "description": "true for open leads only."
+        },
+        "dateProperty": {
+          "in": "query",
+          "type": "string",
+          "description": "Which date to filter on: created, updated, date (scheduled) or endDate."
+        },
+        "dateOperator": {
+          "in": "query",
+          "type": "string",
+          "description": "prev (before), next (after) or between."
+        },
+        "date": {
+          "in": "query",
+          "type": "string",
+          "description": "YYYY-MM-DD, or 'YYYY-MM-DD_YYYY-MM-DD' for between."
+        },
+        "order": {
+          "in": "query",
+          "type": "string",
+          "description": "ASC or DESC."
+        },
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    },
+    {
+      "name": "get_lead",
+      "title": "Get lead",
+      "description": "Get one lead in full: contact, address, service requested, source, status, notes and assigned team.",
+      "method": "GET",
+      "path": "/v2/leads/{id}",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Lead ID from list_leads."
+        }
+      }
+    },
+    {
+      "name": "list_clients",
+      "title": "List clients",
+      "description": "List customers, searchable by name/phone/company, with optional filter for past-due or due balances. Answers 'who owes us money?' (isDue=PastDue) and 'find the client Dana Brooks'.",
+      "method": "GET",
+      "path": "/v2/clients",
+      "params": {
+        "searchQuery": {
+          "in": "query",
+          "type": "string",
+          "description": "Name, company or phone."
+        },
+        "isDue": {
+          "in": "query",
+          "type": "string",
+          "description": "PastDue or Due."
+        },
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    },
+    {
+      "name": "get_client",
+      "title": "Get client",
+      "description": "Get one client in full: contacts, addresses, tags, balance, and custom fields.",
+      "method": "GET",
+      "path": "/v2/clients/{id}",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Client ID from list_clients."
+        }
+      }
+    },
+    {
+      "name": "list_invoices",
+      "title": "List invoices",
+      "description": "List invoices with client, job, status, total and balance. Use isDue=PastDue for overdue. Answers 'which invoices are overdue?' and 'what did we invoice this month?'.",
+      "method": "GET",
+      "path": "/v2/invoices",
+      "params": {
+        "isDue": {
+          "in": "query",
+          "type": "string",
+          "description": "Due or PastDue."
+        },
+        "dateProperty": {
+          "in": "query",
+          "type": "string",
+          "description": "Which date to filter on: created, updated, date (scheduled) or endDate."
+        },
+        "dateOperator": {
+          "in": "query",
+          "type": "string",
+          "description": "prev (before), next (after) or between."
+        },
+        "date": {
+          "in": "query",
+          "type": "string",
+          "description": "YYYY-MM-DD, or 'YYYY-MM-DD_YYYY-MM-DD' for between."
+        },
+        "order": {
+          "in": "query",
+          "type": "string",
+          "description": "ASC or DESC."
+        },
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    },
+    {
+      "name": "list_team",
+      "title": "List team members",
+      "description": "List users (technicians, dispatchers) with IDs, to resolve names like 'Mike's jobs'.",
+      "method": "GET",
+      "path": "/v2/users",
+      "params": {
+        "pageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size."
+        },
+        "page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "product": "PracticePanther",
+  "serverName": "practicepanther",
+  "baseUrl": "https://app.practicepanther.com/api/v2",
+  "auth": {
+    "type": "bearer",
+    "env": "PRACTICEPANTHER_ACCESS_TOKEN"
+  },
+  "tools": [
+    {
+      "name": "list_matters",
+      "title": "List matters",
+      "description": "List matters (cases) with client, status, practice area and billing info. Filter by status (Open, Pending, Closed) or search_text. Answers 'what matters are open for Alvarez?' and 'what changed this week?'.",
+      "method": "GET",
+      "path": "/matters",
+      "params": {
+        "search_text": {
+          "in": "query",
+          "type": "string",
+          "description": "Search text, e.g. a client or matter name."
+        },
+        "status": {
+          "in": "query",
+          "type": "string",
+          "description": "Open, Pending or Closed."
+        },
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Client account ID (from list_accounts)."
+        },
+        "assigned_to_user_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Filter to a user ID (from list_users)."
+        },
+        "updated_since": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date-time; only matters updated after this."
+        }
+      }
+    },
+    {
+      "name": "get_matter",
+      "title": "Get matter",
+      "description": "Get one matter in full: client, status, open date, rate, assigned users, tags, custom fields.",
+      "method": "GET",
+      "path": "/matters/{id}",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID (GUID) from list_matters."
+        }
+      }
+    },
+    {
+      "name": "list_accounts",
+      "title": "List clients (accounts)",
+      "description": "List client accounts (PracticePanther's name for clients), optionally searched by name. Use first to find an account_id when the user names a client.",
+      "method": "GET",
+      "path": "/accounts",
+      "params": {
+        "search_text": {
+          "in": "query",
+          "type": "string",
+          "description": "Client name or text to search."
+        },
+        "assigned_to_user_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Filter to a user ID."
+        },
+        "updated_since": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date-time."
+        }
+      }
+    },
+    {
+      "name": "list_contacts",
+      "title": "List contacts",
+      "description": "List contacts (people on client accounts) with email and phone. Answers 'what is Maria Alvarez's phone number?'.",
+      "method": "GET",
+      "path": "/contacts",
+      "params": {
+        "search_text": {
+          "in": "query",
+          "type": "string",
+          "description": "Name, email or text to search."
+        },
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to one client account."
+        }
+      }
+    },
+    {
+      "name": "list_tasks",
+      "title": "List tasks",
+      "description": "List tasks with subject, due date, status and matter. Answers 'what is due this week?' and 'what is outstanding on the Alvarez matter?'.",
+      "method": "GET",
+      "path": "/tasks",
+      "params": {
+        "status": {
+          "in": "query",
+          "type": "string",
+          "description": "NotCompleted, InProgress or Completed."
+        },
+        "matter_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a matter ID."
+        },
+        "due_date_from": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date; due on/after."
+        },
+        "due_date_to": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date; due on/before."
+        },
+        "assigned_to_user_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Filter to a user ID."
+        }
+      }
+    },
+    {
+      "name": "list_time_entries",
+      "title": "List time entries",
+      "description": "List billable and non-billable time entries (date, hours, rate, description, who). Answers 'how many hours did we log on Alvarez this month?' and 'who has unbilled time?'.",
+      "method": "GET",
+      "path": "/timeentries",
+      "params": {
+        "matter_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a matter ID."
+        },
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a client account."
+        },
+        "user_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a timekeeper user ID."
+        },
+        "date_from": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        },
+        "date_to": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        }
+      }
+    },
+    {
+      "name": "list_invoices",
+      "title": "List invoices",
+      "description": "List invoices with client, matter, date, total and amount outstanding. Answers 'who has unpaid invoices?' and 'what did we bill Alvarez?'.",
+      "method": "GET",
+      "path": "/invoices",
+      "params": {
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a client account."
+        },
+        "matter_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a matter ID."
+        },
+        "date_from": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        },
+        "date_to": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        },
+        "$top": {
+          "in": "query",
+          "type": "string",
+          "description": "Page size, e.g. '50'."
+        },
+        "$skip": {
+          "in": "query",
+          "type": "string",
+          "description": "Records to skip."
+        }
+      }
+    },
+    {
+      "name": "list_notes",
+      "title": "List notes",
+      "description": "List notes on matters and clients. Answers 'what did we record on the Alvarez matter?'.",
+      "method": "GET",
+      "path": "/notes",
+      "params": {
+        "matter_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a matter ID."
+        },
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to a client account."
+        },
+        "date_from": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        },
+        "date_to": {
+          "in": "query",
+          "type": "string",
+          "description": "ISO date."
+        }
+      }
+    },
+    {
+      "name": "list_users",
+      "title": "List users",
+      "description": "List firm users (attorneys, staff) with IDs, to resolve names like 'Sarah's matters'.",
+      "method": "GET",
+      "path": "/users",
+      "params": {
+        "email_address": {
+          "in": "query",
+          "type": "string",
+          "description": "Filter by email."
+        }
+      }
+    },
+    {
+      "name": "add_matter_note",
+      "title": "Add note to a matter",
+      "description": "Add a note to a matter, e.g. a call summary the user dictates. Always confirm the matter and exact text with the user first.",
+      "method": "POST",
+      "path": "/notes",
+      "params": {
+        "matter_id": {
+          "in": "body",
+          "as": "matter_ref.id",
+          "type": "string",
+          "required": true,
+          "description": "Matter ID."
+        },
+        "subject": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Short subject line."
+        },
+        "note": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Note text."
+        }
+      }
+    }
+  ]
+}
