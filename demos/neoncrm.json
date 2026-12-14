@@ -1,0 +1,318 @@
+{
+  "product": "Neon CRM",
+  "serverName": "neoncrm",
+  "baseUrl": "https://api.neoncrm.com/v2",
+  "auth": {
+    "type": "basic",
+    "basicFormat": "${NEON_ORG_ID}:{secret}",
+    "env": "NEON_API_KEY"
+  },
+  "tools": [
+    {
+      "name": "search_accounts",
+      "title": "Search donors and members",
+      "description": "Search constituent accounts (donors, members, volunteers, companies) with criteria and return chosen columns. Answers 'find Jane Smith', 'who gave over $1,000?', 'which donors have no email?'. Call list_search_fields first to get valid field names.",
+      "method": "POST",
+      "path": "/accounts/search",
+      "params": {
+        "searchFields": {
+          "in": "body",
+          "type": "array",
+          "items": "object",
+          "description": "Criteria: [{\"field\":\"First Name\",\"operator\":\"EQUAL\",\"value\":\"Jane\"}]. Operators: EQUAL, NOT_EQUAL, BLANK, NOT_BLANK, LESS_THAN, GREATER_THAN, LESS_AND_EQUAL, GREATER_AND_EQUAL, IN_RANGE, NOT_IN_RANGE, CONTAIN, NOT_CONTAIN. Valid field names come from list_search_fields.",
+          "required": true
+        },
+        "outputFields": {
+          "in": "body",
+          "type": "array",
+          "items": "string",
+          "required": true,
+          "description": "Columns to return, e.g. [\"Account ID\",\"First Name\",\"Last Name\"]. Valid names come from list_search_fields."
+        },
+        "pagination": {
+          "in": "body",
+          "type": "object",
+          "description": "e.g. {\"currentPage\":0,\"pageSize\":50,\"sortColumn\":\"Donation Amount\",\"sortDirection\":\"DESC\"}."
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "get_account",
+      "title": "Get an account",
+      "description": "Get a constituent's full record: contact info, addresses, type, source, custom fields. Use the account ID from search_accounts.",
+      "method": "GET",
+      "path": "/accounts/{id}",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "description": "Neon account ID.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "search_donations",
+      "title": "Search donations",
+      "description": "Search gifts, pledges and pledge payments with criteria (date range, amount, fund, campaign) and return chosen columns, sortable. Answers 'top donors this year', 'what came in for the Spring Appeal?', 'gifts over $5,000 last quarter'. Call list_search_fields (kind donations) first for valid field names.",
+      "method": "POST",
+      "path": "/donations/search",
+      "params": {
+        "searchFields": {
+          "in": "body",
+          "type": "array",
+          "items": "object",
+          "description": "Criteria: [{\"field\":\"First Name\",\"operator\":\"EQUAL\",\"value\":\"Jane\"}]. Operators: EQUAL, NOT_EQUAL, BLANK, NOT_BLANK, LESS_THAN, GREATER_THAN, LESS_AND_EQUAL, GREATER_AND_EQUAL, IN_RANGE, NOT_IN_RANGE, CONTAIN, NOT_CONTAIN. Valid field names come from list_search_fields.",
+          "required": true
+        },
+        "outputFields": {
+          "in": "body",
+          "type": "array",
+          "items": "string",
+          "required": true,
+          "description": "Columns to return, e.g. [\"Account ID\",\"First Name\",\"Last Name\"]. Valid names come from list_search_fields."
+        },
+        "pagination": {
+          "in": "body",
+          "type": "object",
+          "description": "e.g. {\"currentPage\":0,\"pageSize\":50,\"sortColumn\":\"Donation Amount\",\"sortDirection\":\"DESC\"}."
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "list_account_donations",
+      "title": "A donor's giving history",
+      "description": "List all donations from one account. Answers 'what has Jane given over the years?' and 'when was her last gift?'.",
+      "method": "GET",
+      "path": "/accounts/{id}/donations",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "description": "Neon account ID.",
+          "required": true
+        },
+        "current_page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 0.",
+          "as": "currentPage"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size, e.g. 50.",
+          "as": "pageSize"
+        },
+        "sort_direction": {
+          "in": "query",
+          "type": "string",
+          "description": "Sort order.",
+          "as": "sortDirection",
+          "enum": [
+            "ASC",
+            "DESC"
+          ]
+        }
+      }
+    },
+    {
+      "name": "list_recurring_donations",
+      "title": "Recurring donations",
+      "description": "List recurring donation schedules with status, amount, next payment and card expiry. Filter by status or by card expiring in a date range. Answers 'whose monthly gifts failed?' and 'which cards expire next month?'.",
+      "method": "GET",
+      "path": "/recurring",
+      "params": {
+        "status": {
+          "in": "query",
+          "type": "string",
+          "description": "Schedule status, e.g. ACTIVE, FAILED, CANCELED."
+        },
+        "card_expiration_from": {
+          "in": "query",
+          "type": "string",
+          "description": "Card expires on/after, YYYY-MM-DD.",
+          "as": "cardExpirationFrom"
+        },
+        "card_expiration_to": {
+          "in": "query",
+          "type": "string",
+          "description": "Card expires on/before, YYYY-MM-DD.",
+          "as": "cardExpirationTo"
+        },
+        "account_id": {
+          "in": "query",
+          "type": "string",
+          "description": "Limit to one account.",
+          "as": "accountId"
+        },
+        "current_page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 0.",
+          "as": "currentPage"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size, e.g. 50.",
+          "as": "pageSize"
+        }
+      }
+    },
+    {
+      "name": "list_account_memberships",
+      "title": "Membership history",
+      "description": "List an account's memberships (level, term, start/end, status). Leave is_active unset to include lapsed ones. Answers 'is Jane still a member?' and 'when did her membership lapse?'.",
+      "method": "GET",
+      "path": "/accounts/{id}/memberships",
+      "params": {
+        "id": {
+          "in": "path",
+          "type": "string",
+          "description": "Neon account ID.",
+          "required": true
+        },
+        "is_active": {
+          "in": "query",
+          "type": "boolean",
+          "description": "true for current memberships only.",
+          "as": "isActive"
+        },
+        "current_page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 0.",
+          "as": "currentPage"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size, e.g. 50.",
+          "as": "pageSize"
+        }
+      }
+    },
+    {
+      "name": "list_events",
+      "title": "List events",
+      "description": "List events with dates, capacity and registration counts. Filter by name or date range. Answers 'what events are coming up?' and 'how is the gala selling?'.",
+      "method": "GET",
+      "path": "/events",
+      "params": {
+        "event_name": {
+          "in": "query",
+          "type": "string",
+          "description": "Event name contains.",
+          "as": "eventName"
+        },
+        "start_date_after": {
+          "in": "query",
+          "type": "string",
+          "description": "Starts on/after, YYYY-MM-DD.",
+          "as": "startDateAfter"
+        },
+        "start_date_before": {
+          "in": "query",
+          "type": "string",
+          "description": "Starts on/before, YYYY-MM-DD.",
+          "as": "startDateBefore"
+        },
+        "current_page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 0.",
+          "as": "currentPage"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size, e.g. 50.",
+          "as": "pageSize"
+        }
+      }
+    },
+    {
+      "name": "list_search_fields",
+      "title": "Searchable fields",
+      "description": "Discover valid field names for search_accounts / search_donations. Use this before building any search.",
+      "method": "GET",
+      "path": "/{kind}/search/searchFields",
+      "params": {
+        "kind": {
+          "in": "path",
+          "type": "string",
+          "description": "Which search.",
+          "required": true,
+          "enum": [
+            "accounts",
+            "donations"
+          ]
+        }
+      }
+    },
+    {
+      "name": "list_funds",
+      "title": "List funds",
+      "description": "List donation funds with their IDs, so a gift can be logged to the right fund (e.g. 'General Fund').",
+      "method": "GET",
+      "path": "/properties/funds",
+      "params": {}
+    },
+    {
+      "name": "list_payment_tenders",
+      "title": "Payment tender types",
+      "description": "List tender types (cash, check, credit card...) with IDs, needed when logging a donation.",
+      "method": "GET",
+      "path": "/payments/tenders",
+      "params": {}
+    },
+    {
+      "name": "log_donation",
+      "title": "Log a donation",
+      "description": "Record a donation for an existing account, e.g. a check received. Always confirm donor, amount, date, fund and payment type with the user first. Look up the fund with list_funds and tender with list_payment_tenders.",
+      "method": "POST",
+      "path": "/donations",
+      "params": {
+        "accountId": {
+          "in": "body",
+          "type": "string",
+          "description": "Neon account ID of the donor.",
+          "required": true
+        },
+        "amount": {
+          "in": "body",
+          "type": "number",
+          "description": "Gift amount.",
+          "required": true
+        },
+        "date": {
+          "in": "body",
+          "type": "string",
+          "description": "Gift date YYYY-MM-DD.",
+          "required": true
+        },
+        "fund_id": {
+          "in": "body",
+          "type": "string",
+          "description": "Fund ID from list_funds.",
+          "as": "fund.id"
+        },
+        "payments": {
+          "in": "body",
+          "type": "array",
+          "items": "object",
+          "description": "Payment lines: [{\"amount\":100,\"tenderType\":<id from list_payment_tenders>,\"receivedDate\":\"YYYY-MM-DD\",\"note\":\"Check #1234\"}]. Some tender types need extra detail objects (e.g. check).",
+          "required": true
+        },
+        "sendAcknowledgeEmail": {
+          "in": "body",
+          "type": "boolean",
+          "description": "Send the thank-you email."
+        }
+      }
+    }
+  ]
+}

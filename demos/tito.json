@@ -1,0 +1,356 @@
+{
+  "product": "Tito",
+  "serverName": "tito",
+  "baseUrl": "https://api.tito.io",
+  "auth": {
+    "type": "header",
+    "header": "Authorization",
+    "prefix": "Token token=",
+    "env": "TITO_API_TOKEN"
+  },
+  "tools": [
+    {
+      "name": "list_my_accounts",
+      "title": "List my Tito accounts",
+      "description": "Confirm the connection and list the Tito accounts (organizer teams) this token can access, with their account slugs. Use this first to get the account_slug every other tool needs.",
+      "method": "GET",
+      "path": "/v3/hello",
+      "params": {}
+    },
+    {
+      "name": "list_upcoming_events",
+      "title": "Upcoming events",
+      "description": "List the organizer's upcoming events (title, dates, location, slug, live/draft). Answers 'what events do I have coming up?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/events",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "list_past_events",
+      "title": "Past events",
+      "description": "List the organizer's past events. Answers 'which events did we run last year?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/events/past",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "get_event",
+      "title": "Event details and sales",
+      "description": "Get one event. Set view='extended' to include sales totals such as tickets sold, registrations and revenue. Answers 'how are ticket sales going for DevConf?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "view": {
+          "in": "query",
+          "type": "string",
+          "description": "'extended' for sales stats, 'short' for the basics.",
+          "enum": [
+            "short",
+            "extended"
+          ]
+        }
+      }
+    },
+    {
+      "name": "list_releases",
+      "title": "Ticket types (releases)",
+      "description": "List the ticket types for an event (Early Bird, General, Student...) with price, quantity, tickets sold and whether on sale. Answers 'is Early Bird sold out?' and 'which ticket type is selling best?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}/releases",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "list_registrations",
+      "title": "Registrations (orders)",
+      "description": "List orders for an event, newest first. Filter by state (paid, unpaid, incomplete, complete, confirmed, cancelled), by created_after date, or free-text q (name, email, reference). Answers 'who hasn't paid yet?' and 'what orders came in this week?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}/registrations",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "q": {
+          "in": "query",
+          "type": "string",
+          "description": "Free-text search: name, email or reference."
+        },
+        "state": {
+          "in": "query",
+          "type": "string",
+          "description": "Registration state to filter on.",
+          "as": "search[states][]",
+          "enum": [
+            "paid",
+            "unpaid",
+            "incomplete",
+            "complete",
+            "confirmed",
+            "cancelled"
+          ]
+        },
+        "created_after": {
+          "in": "query",
+          "type": "string",
+          "description": "Only registrations created after this ISO time, e.g. '2027-01-01T00:00:00+UTC'.",
+          "as": "search[created_at][gt]"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "get_registration",
+      "title": "Get a registration",
+      "description": "Get one order with its tickets, buyer, line items, totals and payment status. Use the registration slug from list_registrations (looks like 'ABCD-1').",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}/registrations/{registration_slug}",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "registration_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Registration slug/reference from list_registrations.",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "list_tickets",
+      "title": "Tickets / attendees",
+      "description": "List tickets (attendees) for an event with name, email, ticket type, state and check-in status. Filter by state (complete, incomplete, unassigned, void) or ticket type slug. Answers 'who's attending?', 'who is missing a name?', 'how many have checked in?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}/tickets",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "state": {
+          "in": "query",
+          "type": "string",
+          "description": "Ticket state to filter on.",
+          "as": "search[states][]",
+          "enum": [
+            "complete",
+            "incomplete",
+            "unassigned",
+            "void"
+          ]
+        },
+        "release": {
+          "in": "query",
+          "type": "string",
+          "description": "Ticket type (release) slug to filter on.",
+          "as": "search[release_ids][]"
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "list_discount_codes",
+      "title": "Discount codes",
+      "description": "List discount codes for an event with type, value, quantity limit and how many times used. Answers 'how many times was EARLYBIRD used?'.",
+      "method": "GET",
+      "path": "/v3/{account_slug}/{event_slug}/discount_codes",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "page_size": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page size (max 1000).",
+          "as": "page[size]"
+        },
+        "page_number": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number starting at 1.",
+          "as": "page[number]"
+        }
+      }
+    },
+    {
+      "name": "create_discount_code",
+      "title": "Create a discount code",
+      "description": "Create one discount code for an event, e.g. 20% off or $10 off. Always confirm the code, type, value and quantity with the user first.",
+      "method": "POST",
+      "path": "/v3/{account_slug}/{event_slug}/discount_codes",
+      "bodyWrap": "discount_code",
+      "params": {
+        "account_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Account slug from list_my_accounts.",
+          "required": true
+        },
+        "event_slug": {
+          "in": "path",
+          "type": "string",
+          "description": "Event slug (e.g. \"devconf-2027\") from list_upcoming_events.",
+          "required": true
+        },
+        "code": {
+          "in": "body",
+          "type": "string",
+          "description": "The code attendees type, e.g. SPEAKER20.",
+          "required": true
+        },
+        "type": {
+          "in": "body",
+          "type": "string",
+          "description": "Percent or money off.",
+          "required": true,
+          "enum": [
+            "PercentOffDiscountCode",
+            "MoneyOffDiscountCode"
+          ]
+        },
+        "value": {
+          "in": "body",
+          "type": "string",
+          "description": "Amount: percent (e.g. \"20\") or money off (e.g. \"10.00\").",
+          "required": true
+        },
+        "quantity": {
+          "in": "body",
+          "type": "integer",
+          "description": "Max number of uses. Omit for unlimited."
+        }
+      }
+    }
+  ]
+}

@@ -25,7 +25,7 @@ function zodFor(p) {
     case 'integer': t = z.number().int(); break;
     case 'number': t = z.number(); break;
     case 'boolean': t = z.boolean(); break;
-    case 'array': t = z.array(p.items === 'number' ? z.number() : z.string()); break;
+    case 'array': t = z.array(p.items === 'number' ? z.number() : p.items === 'object' ? z.record(z.any()) : z.string()); break;
     case 'object': t = z.record(z.any()); break;
     default: t = p.enum ? z.enum(p.enum) : z.string();
   }
@@ -38,7 +38,7 @@ function authHeaders() {
   const secret = a.env ? process.env[a.env] : undefined;
   if (!secret) return {};
   if (a.type === 'bearer') return { Authorization: `Bearer ${secret}` };
-  if (a.type === 'basic') return { Authorization: `Basic ${Buffer.from(a.basicFormat ? a.basicFormat.replace('{secret}', secret) : `${secret}:`).toString('base64')}` };
+  if (a.type === 'basic') return { Authorization: `Basic ${Buffer.from(a.basicFormat ? a.basicFormat.replace('{secret}', secret).replace(/\$\{(\w+)\}/g, (_, e) => process.env[e] || '') : `${secret}:`).toString('base64')}` };
   if (a.type === 'header') return { [a.header]: (a.prefix || '') + secret };
   return {};
 }
@@ -52,7 +52,7 @@ for (const t of m.tools) {
     title: t.title,
     description: t.description,
     inputSchema: shape,
-    annotations: { readOnlyHint: t.method === 'GET', destructiveHint: t.method === 'DELETE' },
+    annotations: { readOnlyHint: t.readOnly ?? t.method === 'GET', destructiveHint: t.method === 'DELETE' },
   }, async (args) => {
     if (m.auth?.env && !process.env[m.auth.env]) {
       return { isError: true, content: [{ type: 'text', text: `Set ${m.auth.env} to your ${m.product} API key in this MCP server's env config.` }] };
