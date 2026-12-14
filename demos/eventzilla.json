@@ -1,0 +1,103 @@
+{
+  "product": "Eventzilla",
+  "serverName": "eventzilla",
+  "baseUrl": "https://www.eventzillaapi.net/api/v2",
+  "auth": { "type": "header", "header": "x-api-key", "env": "EVENTZILLA_API_KEY" },
+  "tools": [
+    {
+      "name": "list_events",
+      "title": "List my events",
+      "description": "List the organizer's events with title, dates, status and venue. Filter by status (live, draft, unpublished, completed) or category. Use this first to find an event ID when the user mentions an event by name, e.g. 'the Spring Gala'.",
+      "method": "GET",
+      "path": "/events",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "live, draft, unpublished or completed." },
+        "category": { "in": "query", "type": "string", "description": "Category name (see list_categories)." },
+        "limit": { "in": "query", "type": "integer", "description": "Max records, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "get_event",
+      "title": "Get event details",
+      "description": "Get one event's details: dates, location, status, capacity and sales summary.",
+      "method": "GET",
+      "path": "/events/{eventid}",
+      "params": { "eventid": { "in": "path", "type": "string", "required": true, "description": "Event ID from list_events." } }
+    },
+    {
+      "name": "list_ticket_types",
+      "title": "Ticket types and sales",
+      "description": "List an event's ticket types with price, quantity total and quantity sold. Answers 'how many early-bird tickets are left?' and 'which ticket type is selling best?'.",
+      "method": "GET",
+      "path": "/events/{eventid}/tickets",
+      "params": { "eventid": { "in": "path", "type": "string", "required": true, "description": "Event ID." } }
+    },
+    {
+      "name": "list_attendees",
+      "title": "List attendees",
+      "description": "List everyone registered for an event: name, email, ticket type, barcode, check-in status. Answers 'who's registered?', 'who hasn't checked in?', 'export the guest list'.",
+      "method": "GET",
+      "path": "/events/{eventid}/attendees",
+      "params": { "eventid": { "in": "path", "type": "string", "required": true, "description": "Event ID." } }
+    },
+    {
+      "name": "get_attendee",
+      "title": "Get attendee",
+      "description": "Get one attendee's full record: contact details, ticket, answers to registration questions and check-in status.",
+      "method": "GET",
+      "path": "/attendees/{attendeeid}",
+      "params": { "attendeeid": { "in": "path", "type": "string", "required": true, "description": "Attendee ID from list_attendees." } }
+    },
+    {
+      "name": "list_event_orders",
+      "title": "Orders / registrations for an event",
+      "description": "List an event's orders (transactions): buyer, amount, payment status, date. Answers 'what's our revenue so far?', 'who bought the most tickets?', 'any pending payments?'.",
+      "method": "GET",
+      "path": "/events/{eventid}/transactions",
+      "params": {
+        "eventid": { "in": "path", "type": "string", "required": true, "description": "Event ID." },
+        "limit": { "in": "query", "type": "integer", "description": "Max records, e.g. 50." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "get_order",
+      "title": "Look up an order",
+      "description": "Look up a single order by checkout ID or order reference number: buyer, tickets, totals, payment status. Good for 'find the order with reference EZ-1234'.",
+      "method": "GET",
+      "path": "/transactions/{identifier}",
+      "params": { "identifier": { "in": "path", "type": "string", "required": true, "description": "Checkout ID or order reference number." } }
+    },
+    {
+      "name": "list_categories",
+      "title": "Event categories",
+      "description": "List the available event categories, so category filters on list_events use valid names.",
+      "method": "GET",
+      "path": "/categories",
+      "params": {}
+    },
+    {
+      "name": "check_in_attendee",
+      "title": "Check in an attendee",
+      "description": "Check an attendee in at the door using the barcode on their ticket, or revert a check-in by setting check_in to false. Confirm the attendee with the user first.",
+      "method": "POST",
+      "path": "/attendee/checkin",
+      "params": {
+        "barcode": { "in": "body", "type": "string", "required": true, "description": "Ticket barcode from list_attendees." },
+        "check_in": { "in": "body", "as": "eventcheckin", "type": "boolean", "required": true, "description": "true to check in, false to revert." }
+      }
+    },
+    {
+      "name": "set_event_sales",
+      "title": "Open or close ticket sales",
+      "description": "Turn ticket sales on or off for an event (e.g. close sales when sold out or the event is full). Always confirm the event and the on/off choice with the user before calling.",
+      "method": "POST",
+      "path": "/events/togglesales",
+      "params": {
+        "eventid": { "in": "body", "type": "integer", "required": true, "description": "Event ID." },
+        "sales_on": { "in": "body", "as": "status", "type": "boolean", "required": true, "description": "true to publish sales, false to unpublish sales." }
+      }
+    }
+  ]
+}

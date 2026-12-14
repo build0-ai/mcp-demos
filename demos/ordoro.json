@@ -1,0 +1,130 @@
+{
+  "product": "Ordoro",
+  "serverName": "ordoro",
+  "baseUrl": "https://api.ordoro.com",
+  "auth": { "type": "basic", "env": "ORDORO_API_KEY", "basicFormat": "{secret}:" },
+  "tools": [
+    {
+      "name": "list_orders",
+      "title": "Find orders",
+      "description": "List and search orders across all connected sales channels (newest first by default). Filter by status (awaiting_fulfillment, on_hold, shipped, cancelled, dropshipment_requested), free-text search (order number, customer name, email, SKU), SKU, tag, or dates. Answers 'what's waiting to ship?', 'which orders are on hold?', 'find Jane Smith's order', 'what has to ship by tomorrow?'.",
+      "method": "GET",
+      "path": "/v3/order",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "Order status: awaiting_fulfillment, on_hold, shipped, cancelled, dropshipment_requested, archived, or all." },
+        "search": { "in": "query", "type": "string", "description": "Free-text search: order number, customer name/email, SKU." },
+        "sku": { "in": "query", "type": "string", "description": "Only orders containing this SKU." },
+        "tag": { "in": "query", "type": "string", "description": "Only orders with this tag." },
+        "created_after": { "in": "query", "type": "string", "description": "ISO date-time, e.g. '2026-12-01T00:00:00Z'." },
+        "ship_by_before": { "in": "query", "type": "string", "description": "ISO date-time. Orders that must ship before this (find late or at-risk orders)." },
+        "shipped_after": { "in": "query", "type": "string", "description": "ISO date-time. Orders shipped after this." },
+        "sort": { "in": "query", "type": "string", "description": "e.g. '-order_placed_date' (newest first), 'order_placed_date', '-grand_total'." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "get_order",
+      "title": "Get order",
+      "description": "Get one order in full: line items, ship-to address, shipping method, tracking, tags, totals and sales channel. Use the order number from list_orders.",
+      "method": "GET",
+      "path": "/v3/order/{order_number}",
+      "params": { "order_number": { "in": "path", "type": "string", "required": true, "description": "Ordoro order number." } }
+    },
+    {
+      "name": "get_order_counts",
+      "title": "Order counts by status",
+      "description": "Count of orders in each status (awaiting fulfillment, on hold, shipped, cancelled...), optionally within a date range. Answers 'how many orders do we have to ship today?' and 'how many shipped this week?'.",
+      "method": "GET",
+      "path": "/v3/order/counts",
+      "params": {
+        "created_after": { "in": "query", "type": "string", "description": "ISO date-time lower bound on order creation." },
+        "shipped_after": { "in": "query", "type": "string", "description": "ISO date-time lower bound on ship date." }
+      }
+    },
+    {
+      "name": "search_products",
+      "title": "Search products / inventory",
+      "description": "Search products by name or SKU with on-hand, available, allocated and committed inventory and supplier info. Set low_inventory_aoh or oversold to 'true' to see products running low or oversold. Answers 'how many of SKU-123 do we have?' and 'what's oversold right now?'.",
+      "method": "GET",
+      "path": "/product/",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Name or SKU text." },
+        "sku": { "in": "query", "type": "string", "description": "Exact SKU." },
+        "low_inventory_aoh": { "in": "query", "type": "string", "description": "'true' to show only products low on available-on-hand." },
+        "oversold": { "in": "query", "type": "string", "description": "'true' to show only oversold products." },
+        "active": { "in": "query", "type": "string", "description": "'true' for active products only." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "get_product",
+      "title": "Get product by SKU",
+      "description": "Get one product by SKU: stock by warehouse, cost, suppliers, kit components, tags and linked sales-channel listings.",
+      "method": "GET",
+      "path": "/product/{sku}/",
+      "params": { "sku": { "in": "path", "type": "string", "required": true, "description": "Product SKU." } }
+    },
+    {
+      "name": "get_low_inventory_alerts",
+      "title": "Low-inventory alerts",
+      "description": "Report of products that have fallen below their reorder point. Use for 'what do I need to reorder?' and as the starting point for deciding purchase orders.",
+      "method": "GET",
+      "path": "/v3/alert/low_inventory",
+      "params": {}
+    },
+    {
+      "name": "list_purchase_orders",
+      "title": "Purchase orders",
+      "description": "List purchase orders to suppliers with status, supplier, SKUs and expected dates. Filter by status or SKU. Answers 'what's on order for SKU-123?' and 'which POs haven't arrived yet?'.",
+      "method": "GET",
+      "path": "/purchase_order/",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "PO status, e.g. 'draft', 'sent', 'partial', 'received'." },
+        "sku": { "in": "query", "type": "string", "description": "Only POs containing this SKU." },
+        "search": { "in": "query", "type": "string", "description": "Free-text search (PO id, supplier)." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "list_return_orders",
+      "title": "Returns (RMAs)",
+      "description": "List return orders (RMAs) with status and items. Answers 'what returns are open?' and 'has the return for order 1234 come back?'.",
+      "method": "GET",
+      "path": "/v3/return_order",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "Return status filter." },
+        "search": { "in": "query", "type": "string", "description": "Free-text search (return reference, order number)." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "list_shipments",
+      "title": "Shipments and tracking",
+      "description": "List shipments (labels purchased) with carrier, tracking number, ship date and void status. Search by tracking number or order. Answers 'what's the tracking on order 1234?' and 'what did we ship yesterday?'.",
+      "method": "GET",
+      "path": "/tracking/",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Free-text search (tracking number, order number)." },
+        "tracking": { "in": "query", "type": "string", "description": "Exact tracking number." },
+        "ship_date": { "in": "query", "type": "string", "description": "Ship date, e.g. '2026-12-13'." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Records to skip for paging." }
+      }
+    },
+    {
+      "name": "add_order_comment",
+      "title": "Add comment to an order",
+      "description": "Add an internal comment to an order, e.g. 'Customer asked to hold until Monday' or 'Address confirmed by phone'. Always confirm the order and the comment text with the user first.",
+      "method": "POST",
+      "path": "/v3/order/{order_number}/comment",
+      "params": {
+        "order_number": { "in": "path", "type": "string", "required": true, "description": "Ordoro order number." },
+        "comment": { "in": "body", "type": "string", "required": true, "description": "Comment text." }
+      }
+    }
+  ]
+}
