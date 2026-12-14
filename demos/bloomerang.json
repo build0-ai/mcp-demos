@@ -1,0 +1,117 @@
+{
+  "product": "Bloomerang",
+  "serverName": "bloomerang",
+  "baseUrl": "https://api.bloomerang.co/v2",
+  "auth": { "type": "header", "header": "X-API-KEY", "env": "BLOOMERANG_API_KEY" },
+  "tools": [
+    {
+      "name": "search_constituents",
+      "title": "Find a donor",
+      "description": "Search constituents (donors, households, organizations) by name, email or other identifying text. Use first to find a constituent id when the user names someone, e.g. 'Mary Johnson'.",
+      "method": "GET",
+      "path": "/constituents/search",
+      "params": {
+        "search": { "in": "query", "type": "string", "required": true, "description": "Name, email or phone text." },
+        "type": { "in": "query", "type": "string", "enum": ["Individual", "Organization", "Household"], "description": "Restrict to one constituent type." },
+        "take": { "in": "query", "type": "integer", "description": "Max results (1-50)." }
+      }
+    },
+    {
+      "name": "get_constituent",
+      "title": "Donor profile",
+      "description": "Get a constituent's full profile: contact info, giving totals (first/last gift, largest gift, lifetime total), engagement level, custom fields.",
+      "method": "GET",
+      "path": "/constituent/{id}",
+      "params": { "id": { "in": "path", "type": "integer", "required": true, "description": "Constituent id from search_constituents." } }
+    },
+    {
+      "name": "get_constituent_timeline",
+      "title": "Donor timeline",
+      "description": "A constituent's activity timeline: gifts, interactions, notes and tasks in order. Answers 'when did we last talk to Mary and what did she give?'.",
+      "method": "GET",
+      "path": "/constituent/{id}/timeline",
+      "params": { "id": { "in": "path", "type": "integer", "required": true, "description": "Constituent id." } }
+    },
+    {
+      "name": "list_gifts",
+      "title": "List gifts and transactions",
+      "description": "List transactions (donations, pledges, pledge payments, recurring gifts), optionally for one donor, by type or amount, newest first. Answers 'what did the Smith family give this year?' and 'show gifts over $1,000'.",
+      "method": "GET",
+      "path": "/transactions",
+      "fixedQuery": { "orderBy": "Date", "orderDirection": "Desc" },
+      "params": {
+        "accountId": { "in": "query", "type": "integer", "description": "Only this constituent's transactions." },
+        "type": { "in": "query", "type": "string", "enum": ["Donation", "Pledge", "PledgePayment", "RecurringDonation", "RecurringDonationPayment"], "description": "Transaction type." },
+        "minAmount": { "in": "query", "type": "number", "description": "Minimum amount." },
+        "maxAmount": { "in": "query", "type": "number", "description": "Maximum amount." },
+        "skip": { "in": "query", "type": "integer", "description": "Items to skip." },
+        "take": { "in": "query", "type": "integer", "description": "Max results (1-50)." }
+      }
+    },
+    {
+      "name": "get_transaction",
+      "title": "Get a gift",
+      "description": "Get one transaction with its designations (fund, campaign, appeal), payment method, receipt status and notes.",
+      "method": "GET",
+      "path": "/transaction/{id}",
+      "params": { "id": { "in": "path", "type": "integer", "required": true, "description": "Transaction id from list_gifts." } }
+    },
+    {
+      "name": "list_recent_constituents",
+      "title": "Recently changed donors",
+      "description": "List constituents most recently modified, e.g. 'who was added or updated this week?'. Use lastModified (ISO date) to limit.",
+      "method": "GET",
+      "path": "/constituents",
+      "fixedQuery": { "orderBy": "LastModifiedDate", "orderDirection": "Desc" },
+      "params": {
+        "lastModified": { "in": "query", "type": "string", "description": "Only changed on/after this ISO-8601 date." },
+        "type": { "in": "query", "type": "string", "enum": ["Individual", "Organization"], "description": "Constituent type." },
+        "take": { "in": "query", "type": "integer", "description": "Max results (1-50)." }
+      }
+    },
+    {
+      "name": "list_interactions",
+      "title": "List donor interactions",
+      "description": "List logged touchpoints (calls, emails, meetings, thank-yous), optionally for one donor or channel. Answers 'have we thanked Mary for her last gift?'.",
+      "method": "GET",
+      "path": "/interactions",
+      "params": {
+        "constituent": { "in": "query", "type": "integer", "description": "Constituent id to filter by." },
+        "channel": { "in": "query", "type": "string", "enum": ["Email", "Phone", "TextMessage", "Mail", "InPerson", "SocialMedia", "Website", "Other"], "description": "Channel." },
+        "purpose": { "in": "query", "type": "string", "enum": ["Acknowledgement", "ImpactCultivation", "Newsletter", "Receipt", "Solicitation", "SpecialEvent", "VolunteerActivity", "PledgeReminder", "Welcome", "Other"], "description": "Purpose." },
+        "take": { "in": "query", "type": "integer", "description": "Max results (1-50)." }
+      }
+    },
+    {
+      "name": "list_funds",
+      "title": "List funds",
+      "description": "List the organization's funds, to resolve a fund name to its id and see what is active.",
+      "method": "GET",
+      "path": "/funds",
+      "params": {}
+    },
+    {
+      "name": "list_campaigns",
+      "title": "List campaigns",
+      "description": "List fundraising campaigns with goals and totals raised. Answers 'how is the year-end appeal doing?'.",
+      "method": "GET",
+      "path": "/campaigns",
+      "params": {}
+    },
+    {
+      "name": "log_interaction",
+      "title": "Log a donor interaction",
+      "description": "Log an interaction (call, email, meeting, thank-you) on a constituent's record. Show the user the details and confirm with them first.",
+      "method": "POST",
+      "path": "/interaction",
+      "params": {
+        "AccountId": { "in": "body", "type": "integer", "required": true, "description": "Constituent id." },
+        "Date": { "in": "body", "type": "string", "required": true, "description": "Date of the interaction (YYYY-MM-DD)." },
+        "Channel": { "in": "body", "type": "string", "required": true, "enum": ["Email", "Phone", "TextMessage", "Mail", "InPerson", "SocialMedia", "Website", "Other"], "description": "How it happened." },
+        "Purpose": { "in": "body", "type": "string", "enum": ["Acknowledgement", "ImpactCultivation", "Newsletter", "Receipt", "Solicitation", "SpecialEvent", "VolunteerActivity", "PledgeReminder", "Welcome", "Other"], "description": "Why." },
+        "Subject": { "in": "body", "type": "string", "description": "Short subject." },
+        "Note": { "in": "body", "type": "string", "description": "Details of the conversation." }
+      }
+    }
+  ]
+}

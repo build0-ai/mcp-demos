@@ -1,0 +1,110 @@
+{
+  "product": "Homerun",
+  "serverName": "homerun",
+  "baseUrl": "https://api.homerun.co/v2",
+  "auth": { "type": "bearer", "env": "HOMERUN_API_KEY" },
+  "tools": [
+    {
+      "name": "list_vacancies",
+      "title": "List jobs",
+      "description": "List vacancies (jobs) with status, location, department and candidate counts. Use first to find a vacancy_id when the user names a role, e.g. 'the Product Designer role'.",
+      "method": "GET",
+      "path": "/vacancies",
+      "fixedQuery": { "include[]": "total_candidate_count" },
+      "params": {
+        "status": { "in": "query", "as": "filter[status]", "type": "string", "description": "Job status filter, e.g. 'published'." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." },
+        "perPage": { "in": "query", "type": "integer", "description": "1-100, default 15." }
+      }
+    },
+    {
+      "name": "get_vacancy",
+      "title": "Get job with pipeline stages",
+      "description": "Get one vacancy with its hiring stages (ids and names), location, department, job owner and salary indication. Use to find a stage id before moving a candidate.",
+      "method": "GET",
+      "path": "/vacancies/{vacancy_id}",
+      "fixedQuery": { "include[]": "stages" },
+      "params": { "vacancy_id": { "in": "path", "type": "string", "required": true, "description": "Vacancy ID from list_vacancies." } }
+    },
+    {
+      "name": "list_applications",
+      "title": "List candidates",
+      "description": "List job applications (candidates), filterable by vacancy, stage or disqualified status, including stage. Answers 'who applied for the Designer role?' and 'who is in the interview stage?'.",
+      "method": "GET",
+      "path": "/job-applications",
+      "fixedQuery": { "include[]": "stage" },
+      "params": {
+        "vacancy_id": { "in": "query", "as": "filter[vacancy_id]", "type": "string", "description": "Only this vacancy." },
+        "stage": { "in": "query", "as": "filter[stage]", "type": "string", "description": "Only this stage." },
+        "disqualified": { "in": "query", "as": "filter[disqualified]", "type": "string", "description": "'1' for disqualified only, '0' to exclude them." },
+        "hired_after": { "in": "query", "as": "filter[hired_after]", "type": "string", "description": "Only hired after this date (YYYY-MM-DD)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." },
+        "perPage": { "in": "query", "type": "integer", "description": "1-100, default 15." }
+      }
+    },
+    {
+      "name": "get_application",
+      "title": "Get candidate",
+      "description": "Get a candidate's full application: contact details, experience, stage, source and form answers.",
+      "method": "GET",
+      "path": "/job-applications/{id}",
+      "fixedQuery": { "include[]": "questionAnswers" },
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Application ID from list_applications." } }
+    },
+    {
+      "name": "list_application_notes",
+      "title": "Candidate notes",
+      "description": "List the team notes on a candidate. Answers 'what did the team say about Alex after the interview?'.",
+      "method": "GET",
+      "path": "/job-applications/{id}/notes",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Application ID." } }
+    },
+    {
+      "name": "list_disqualification_reasons",
+      "title": "Rejection reasons",
+      "description": "List the configured disqualification (rejection) reasons with ids.",
+      "method": "GET",
+      "path": "/disqualification-reasons",
+      "params": {}
+    },
+    {
+      "name": "list_tags",
+      "title": "List tags",
+      "description": "List candidate tags available in the account.",
+      "method": "GET",
+      "path": "/tags",
+      "params": {}
+    },
+    {
+      "name": "list_application_tags",
+      "title": "Tags on a candidate",
+      "description": "List the tags attached to a candidate.",
+      "method": "GET",
+      "path": "/job-applications/{id}/tags",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Application ID." } }
+    },
+    {
+      "name": "add_application_note",
+      "title": "Add note to candidate",
+      "description": "Add a team note to a candidate, e.g. interview feedback the user dictates. Confirm the exact text with the user first.",
+      "method": "POST",
+      "path": "/job-applications/{id}/notes",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Application ID." },
+        "note": { "in": "body", "type": "string", "required": true, "description": "Note text, max 2000 chars." },
+        "display_name": { "in": "body", "type": "string", "required": true, "description": "Author name shown on the note." }
+      }
+    },
+    {
+      "name": "move_application_stage",
+      "title": "Move candidate to a stage",
+      "description": "Move a candidate to another hiring stage (stage id from get_vacancy). Always confirm the candidate and target stage with the user first.",
+      "method": "PATCH",
+      "path": "/job-applications/{id}",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Application ID." },
+        "stage_id": { "in": "body", "as": "stage.id", "type": "string", "required": true, "description": "Destination stage id." }
+      }
+    }
+  ]
+}

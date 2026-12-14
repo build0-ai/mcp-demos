@@ -1,0 +1,115 @@
+{
+  "product": "Hostaway",
+  "serverName": "hostaway",
+  "baseUrl": "https://api.hostaway.com/v1",
+  "auth": { "type": "bearer", "env": "HOSTAWAY_ACCESS_TOKEN" },
+  "tools": [
+    {
+      "name": "list_listings",
+      "title": "List properties",
+      "description": "List the vacation rental listings (properties) in the account: name, address, bedrooms, price, status. Use first to find a listingId when the user names a property, e.g. 'the Lake House'. Pass match to search by name.",
+      "method": "GET",
+      "path": "/listings",
+      "params": {
+        "match": { "in": "query", "type": "string", "description": "Search listings by name." },
+        "city": { "in": "query", "type": "string", "description": "Filter by city." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, e.g. 25." },
+        "offset": { "in": "query", "type": "integer", "description": "Items to skip." }
+      }
+    },
+    {
+      "name": "get_listing",
+      "title": "Get property",
+      "description": "Get one listing in full: description, amenities, bed types, house rules, check-in/out times, base price.",
+      "method": "GET",
+      "path": "/listings/{listingId}",
+      "params": {
+        "listingId": { "in": "path", "type": "integer", "required": true, "description": "Listing ID from list_listings." },
+        "includeResources": { "in": "query", "type": "integer", "description": "1 to include images, amenities and bed types." }
+      }
+    },
+    {
+      "name": "list_reservations",
+      "title": "List reservations",
+      "description": "List reservations with guest name, listing, channel, dates, status and total. Answers 'who is arriving this weekend?', 'what is checking out Friday?', 'bookings for the Lake House in March'. Use arrival/departure date windows (YYYY-MM-DD).",
+      "method": "GET",
+      "path": "/reservations",
+      "params": {
+        "listingId": { "in": "query", "type": "integer", "description": "Only this listing." },
+        "arrivalStartDate": { "in": "query", "type": "string", "description": "Arrivals on or after (YYYY-MM-DD)." },
+        "arrivalEndDate": { "in": "query", "type": "string", "description": "Arrivals on or before (YYYY-MM-DD)." },
+        "departureStartDate": { "in": "query", "type": "string", "description": "Departures on or after (YYYY-MM-DD)." },
+        "departureEndDate": { "in": "query", "type": "string", "description": "Departures on or before (YYYY-MM-DD)." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, e.g. 50." },
+        "offset": { "in": "query", "type": "integer", "description": "Items to skip." }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "title": "Get reservation",
+      "description": "Get one reservation in full: guest contact details, party size, nightly rate, fees, payment balance, check-in details, channel confirmation code.",
+      "method": "GET",
+      "path": "/reservations/{reservationId}",
+      "params": {
+        "reservationId": { "in": "path", "type": "integer", "required": true, "description": "Reservation ID from list_reservations." },
+        "includePayments": { "in": "query", "type": "integer", "description": "1 to include remaining balance." }
+      }
+    },
+    {
+      "name": "get_listing_calendar",
+      "title": "Availability and rates calendar",
+      "description": "Day-by-day availability, nightly price and minimum stay for a listing over a date range. Answers 'is the Lake House free July 4-8?' and 'what are we charging that week?'.",
+      "method": "GET",
+      "path": "/listings/{listingId}/calendar",
+      "params": {
+        "listingId": { "in": "path", "type": "integer", "required": true, "description": "Listing ID." },
+        "startDate": { "in": "query", "type": "string", "required": true, "description": "First day (YYYY-MM-DD)." },
+        "endDate": { "in": "query", "type": "string", "required": true, "description": "Last day (YYYY-MM-DD)." }
+      }
+    },
+    {
+      "name": "list_conversations",
+      "title": "Guest inbox",
+      "description": "List guest conversations (inbox threads) with the latest message and linked reservation. Answers 'what guest messages came in today?'.",
+      "method": "GET",
+      "path": "/conversations",
+      "params": {
+        "reservationId": { "in": "query", "type": "integer", "description": "Only the thread for this reservation." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results." },
+        "offset": { "in": "query", "type": "integer", "description": "Items to skip." }
+      }
+    },
+    {
+      "name": "list_conversation_messages",
+      "title": "Read a guest thread",
+      "description": "Read every message in a guest conversation. Use before drafting a reply.",
+      "method": "GET",
+      "path": "/conversations/{conversationId}/messages",
+      "params": { "conversationId": { "in": "path", "type": "integer", "required": true, "description": "Conversation ID from list_conversations." } }
+    },
+    {
+      "name": "list_reviews",
+      "title": "Guest reviews",
+      "description": "List guest reviews with rating, text and channel. Answers 'any bad reviews this month?' and 'what do guests say about the Lake House?'.",
+      "method": "GET",
+      "path": "/reviews",
+      "params": {
+        "listingId": { "in": "query", "type": "integer", "description": "Only this listing." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results." },
+        "offset": { "in": "query", "type": "integer", "description": "Items to skip." }
+      }
+    },
+    {
+      "name": "send_guest_message",
+      "title": "Message a guest",
+      "description": "Send a message to a guest in an existing conversation. This reaches a real guest: show the exact text and confirm with the user first.",
+      "method": "POST",
+      "path": "/conversations/{conversationId}/messages",
+      "params": {
+        "conversationId": { "in": "path", "type": "integer", "required": true, "description": "Conversation ID." },
+        "body": { "in": "body", "type": "string", "required": true, "description": "Message text." },
+        "communicationType": { "in": "body", "type": "string", "enum": ["email", "sms", "channel"], "description": "Delivery route; 'channel' replies through the booking channel (Airbnb, Vrbo...)." }
+      }
+    }
+  ]
+}
