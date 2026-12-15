@@ -4,6 +4,18 @@ A working prototype that lets recruiters use Recruiterflow from inside Claude De
 Built by Build0 on Recruiterflow's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for agency recruiters — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Pipeline check on each search | "Where are we on the Senior PM role at Acme? Who is at offer?" | daily |
+| Morning list of open searches | "What searches do we have open, and who owns each?" | daily |
+| Chase stalled candidates | "How long has Jane been sitting at client submission?" | weekly |
+| Log call or interview feedback | "Add a note on Jane: strong on roadmap, wants 180k" | daily |
+| Advance a candidate after client feedback | "Move Jane to On-site Interview for the Acme role" | daily |
+| Review new sourcing | "Who did we add this week?" | weekly |
+| Check fees on closed searches | "What did we bill on the Acme search?" | monthly |
+
 ## 10 tools, designed for how agency recruiters talk
 
 | Tool | Ask it… |

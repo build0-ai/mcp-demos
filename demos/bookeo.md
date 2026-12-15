@@ -4,6 +4,18 @@ A working prototype that lets tour and activity operators use Bookeo from inside
 Built by Build0 on Bookeo's public API (v2). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API keys. This demo is read-only.
 
+## Built for tour and activity operators — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Tomorrow's manifest | "Who is booked on tomorrow's tours?" | daily |
+| Space check on the phone | "Do we have space on the sunset cruise Saturday?" | daily |
+| Deposit status | "Has the Smith party paid their deposit?" | daily |
+| Payments taken | "What did we take in this week?" | weekly |
+| Repeat customer check | "What has Jane booked with us before?" | weekly |
+| Booking lookup | "Pull up booking 123456" | daily |
+| Product list | "What tours and activities do we have bookable?" | monthly |
+
 ## 10 tools, designed for how tour operators talk
 
 | Tool | Ask it… |

@@ -5,6 +5,18 @@ Shippo, EasyPost and Katana already ship official MCP servers; this shows what o
 Built by Build0 on Ordoro's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for e-commerce ops and fulfillment managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Morning order triage | "How many orders are awaiting fulfillment, on hold or shipped?" | daily |
+| Find a specific order | "Find Jane Smith's order and show the tracking" | daily |
+| Reorder list | "What products are below their reorder point?" | weekly |
+| Check inbound supplier POs | "Which purchase orders are open and when are they due?" | weekly |
+| Track open returns | "Has the return for order 1042 come in?" | weekly |
+| Leave handoff context on an order | "Add a comment: customer asked to hold until Monday" | daily |
+| Look up a shipment | "Find the shipment with this tracking number" | daily |
+
 ## 10 tools, designed for how ops managers talk
 
 | Tool | Ask it… |

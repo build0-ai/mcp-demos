@@ -4,6 +4,18 @@ A working prototype that lets law firms and professional-services teams use Bill
 Built by Build0 on Bill4Time's public B4T API (v1, read-only beta). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for attorneys and billing staff at small firms — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Time logged this week | "What did I log this week?" | daily |
+| Unbilled hours on a matter | "How many unbilled hours does the Acme matter have?" | weekly |
+| Open matters per client | "Which matters are open for Acme?" | weekly |
+| Invoice status | "Which invoices are still prebill or unpaid?" | monthly |
+| Payments received | "What payments came in this month?" | monthly |
+| Expenses to bill | "What billable expenses are on the Acme matter?" | monthly |
+| Staff rates | "What is Jane Doe's billing rate?" | monthly |
+
 ## 7 tools, designed for how attorneys and billing staff talk
 
 | Tool | Ask it… |

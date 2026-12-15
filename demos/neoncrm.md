@@ -4,6 +4,18 @@ A working prototype that lets nonprofit development and fundraising staff use Ne
 Cursor or any MCP client. Built by Build0 on Neon CRM's public API v2. It is unofficial, and nothing goes through
 our servers: it runs on your machine and uses your own Org ID and API key.
 
+## Built for nonprofit development and fundraising staff — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Donor lookup before outreach | "Find Jane Smith and show when her last gift was" | daily |
+| Giving history | "What has Jane given over the years?" | weekly |
+| Recent gifts review | "What gifts came in this week over $500?" | weekly |
+| Recurring gift problems | "Which recurring donations have cards expiring soon?" | monthly |
+| Membership renewals | "What is the status of Jane's membership, and when does it end?" | monthly |
+| Log a check received | "Log a $250 check from Jane to the General Fund" | weekly |
+| Event registration counts | "How many registered for the gala vs capacity?" | weekly |
+
 ## 11 tools, designed for how development teams talk
 
 | Tool | Ask it… |

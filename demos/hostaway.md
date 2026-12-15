@@ -4,6 +4,18 @@ A working prototype that lets property managers use Hostaway from inside Claude 
 Built by Build0 on Hostaway's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own credentials.
 
+## Built for vacation rental managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Arrivals and departures | "Who is arriving this weekend? What checks out Friday?" | daily |
+| Guest inbox triage | "What guest messages are waiting on a reply?" | daily |
+| Draft and send a reply | "Read the thread with the Alvarez party and reply with the door code" | daily |
+| Balance owed | "What does Mr. Alvarez still owe?" | weekly |
+| Calendar and price check | "Is the Lake House open July 4 weekend and at what rate?" | weekly |
+| Review monitoring | "Any bad reviews this month?" | weekly |
+| House rules lookup | "What are the check-in time and house rules at the Lake House?" | daily |
+
 ## 9 tools, designed for how vacation rental managers talk
 
 | Tool | Ask it… |

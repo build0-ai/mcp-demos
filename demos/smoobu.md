@@ -4,6 +4,18 @@ A working prototype that lets vacation rental hosts use Smoobu from inside Claud
 Built by Build0 on Smoobu's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for vacation rental hosts — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Arrivals and departures | "Who is arriving this weekend? What checks out Friday?" | daily |
+| New bookings | "What bookings came in this week?" | daily |
+| Guest messages | "Read the messages on the Alvarez booking" | daily |
+| Send a reply | "Tell the guest the check-in code (confirm text first)" | daily |
+| Rates and availability | "What are we charging at the Harbor Loft for July?" | weekly |
+| Quote for an enquiry | "Which apartments are free Aug 3 to 7 and at what price?" | weekly |
+| Repeat guests | "Who are my repeat guests?" | monthly |
+
 ## 10 tools, designed for how hosts talk
 
 | Tool | Ask it… |

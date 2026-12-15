@@ -4,6 +4,18 @@ A working prototype that lets property managers use Rentvine from inside Claude 
 Built by Build0 on Rentvine's public Manager API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for property managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Rent chase list | "Who is behind on rent? Who owes more than $1,000?" | weekly |
+| Renewal pipeline | "Which leases expire in the next 60 days?" | monthly |
+| Open maintenance review | "Which work orders have been open more than 7 days?" | daily |
+| Log a maintenance request | "Log a leaking kitchen faucet at 12 Elm St unit 3" | daily |
+| Close out finished work | "Mark that work order Completed" | daily |
+| Tenant or lease lookup on a call | "Look up Maria Lopez and show her lease and balance" | daily |
+| Vacancy check | "Which properties have vacant units?" | weekly |
+
 ## 10 tools, designed for how property managers talk
 
 | Tool | Ask it… |

@@ -5,6 +5,18 @@ Ticket Tailor already markets an MCP connector; this shows what one looks like f
 Built by Build0 on Eventzilla's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for event organizers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Door check-in | "Check in the attendee with this barcode" | daily |
+| Who is registered | "Who is registered for the Spring Gala, and who has not checked in?" | daily |
+| Ticket sales by type | "How many early-bird tickets are left?" | daily |
+| Revenue so far | "What is our revenue so far for this event, and are any orders unpaid?" | weekly |
+| Look up a buyer's order | "Find the order for this reference number" | daily |
+| Close sales when full | "Turn off ticket sales for the workshop, it is full" | weekly |
+| Overview of live events | "What events do I have live?" | weekly |
+
 ## 10 tools, designed for how organizers talk
 
 | Tool | Ask it… |

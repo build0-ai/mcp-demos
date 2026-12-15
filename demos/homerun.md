@@ -4,6 +4,18 @@ A working prototype that lets hiring teams use Homerun from inside Claude Deskto
 Built by Build0 on Homerun's public API (v2). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for hiring managers at small companies — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Open roles snapshot | "What roles do we have open and how many candidates in each?" | weekly |
+| Who is at a stage | "Who is at the interview stage for the Designer role?" | daily |
+| Review a candidate | "Pull up Alex's application and the team notes" | daily |
+| Record interview feedback | "Add a note on Alex: strong portfolio, check references" | daily |
+| Advance a candidate | "Move Alex to the offer stage" | daily |
+| Candidate tags | "What tags are on Alex?" | weekly |
+| Rejection reasons lookup | "List our disqualification reasons" | weekly |
+
 ## 10 tools, designed for how hiring managers talk
 
 | Tool | Ask it… |

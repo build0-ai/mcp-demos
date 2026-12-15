@@ -4,6 +4,18 @@ A working prototype that lets event organizers use Tito from inside Claude Deskt
 Built by Build0 on Tito's public Admin API (v3). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API token.
 
+## Built for event organizers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Sales so far | "How many tickets have we sold for the conference, and what is the revenue?" | daily |
+| Ticket type availability | "How many Early Bird tickets are left?" | daily |
+| Review recent orders | "Show the newest paid orders for the conference" | daily |
+| Unpaid or incomplete orders | "Which orders are unpaid or incomplete?" | weekly |
+| Attendee and check-in list | "Who has a ticket but has not checked in?" | daily |
+| Discount code usage | "How many times has the SPEAKER code been used?" | weekly |
+| Create a promo code | "Create a 20% code for the meetup, 50 uses" | monthly |
+
 ## 10 tools, designed for how organizers talk
 
 | Tool | Ask it… |

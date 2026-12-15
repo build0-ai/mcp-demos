@@ -4,6 +4,18 @@ A working prototype that lets lawyers and paralegals use Smokeball from inside C
 Built by Build0 on Smokeball's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own credentials.
 
+## Built for lawyers and paralegals — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Deadlines and hearings this week | "What deadlines or hearings do we have this week?" | daily |
+| Matter summary before a call | "Summarize the Smith matter and show the latest note" | daily |
+| Open task review | "What incomplete tasks are assigned to me?" | daily |
+| File note after a client call | "Add a note to the Smith matter: client called, wants to settle" | daily |
+| Set a follow-up | "Remind me to file the response on the Smith matter" | daily |
+| Time and fees on a matter | "What time and fees are recorded on the Smith matter?" | weekly |
+| Invoice status | "Has the Smith invoice been paid?" | monthly |
+
 ## 10 tools, designed for how law firms talk
 
 | Tool | Ask it… |

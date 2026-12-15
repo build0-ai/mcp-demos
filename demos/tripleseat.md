@@ -4,6 +4,18 @@ A working prototype that lets venue and restaurant sales teams use Tripleseat fr
 Built by Build0 on Tripleseat's public API (OpenAPI v1). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own credentials.
 
+## Built for venue and restaurant event sales managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| New inquiries | "What new inquiries came in this week?" | daily |
+| What is on the books | "What is on the books next weekend?" | weekly |
+| Event detail before a client call | "Show me the Acme holiday party in full" | daily |
+| Booking pipeline | "Which bookings start this month?" | weekly |
+| Find contact or account | "Do we have an account for Acme Corp?" | daily |
+| Log client requests | "Add a note: client wants vegan option, 3 guests" | daily |
+| Notes review | "What have we noted on the Acme dinner?" | weekly |
+
 ## 10 tools, designed for how event sales managers talk
 
 | Tool | Ask it… |

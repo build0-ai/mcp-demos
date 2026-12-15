@@ -4,6 +4,18 @@ A working prototype that lets field service businesses use Workiz from inside Cl
 Built by Build0 on Workiz's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own credentials.
 
+## Built for dispatchers and field service owners — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Today's schedule | "What is on the schedule today and who is assigned?" | daily |
+| Open jobs | "Which jobs are still open?" | daily |
+| Find a job by customer or phone | "Find the Martinez water heater job" | daily |
+| Read tech notes | "What did the tech write on the Martinez job?" | daily |
+| Open leads | "Which leads are still being worked?" | daily |
+| Overdue invoices | "Which invoices are past due?" | weekly |
+| Customers with balances | "Which clients have past-due balances?" | weekly |
+
 ## 10 tools, designed for how dispatchers and owners talk
 
 | Tool | Ask it… |

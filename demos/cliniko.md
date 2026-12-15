@@ -4,6 +4,18 @@ A working prototype that lets clinic owners and front-desk staff use Cliniko fro
 Built by Build0 on Cliniko's public API (v1). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key. This demo is deliberately read-only, and it does not expose clinical content (treatment notes, attachments, forms).
 
+## Built for clinic owners and front-desk staff — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Tomorrow's schedule | "What does Dr Lee have tomorrow?" | daily |
+| Find a slot for a new patient | "When can Dr Lee see a new patient this week?" | daily |
+| Cancellations review | "Which appointments were cancelled this week?" | weekly |
+| Outstanding invoices | "Which invoices are still unpaid?" | weekly |
+| Patient balance | "Does Jane have anything outstanding?" | daily |
+| Find a patient | "Find the patient with last name Smith" | daily |
+| Service and location lookup | "What appointment types and locations do we offer?" | monthly |
+
 ## 10 tools, designed for how clinic managers talk
 
 | Tool | Ask it… |
