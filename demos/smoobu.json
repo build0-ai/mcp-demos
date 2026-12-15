@@ -1,0 +1,123 @@
+{
+  "product": "Smoobu",
+  "serverName": "smoobu",
+  "baseUrl": "https://login.smoobu.com",
+  "auth": { "type": "header", "header": "Api-Key", "env": "SMOOBU_API_KEY" },
+  "tools": [
+    {
+      "name": "get_account",
+      "title": "Account info",
+      "description": "Return the account the API key belongs to (including the customer ID needed by check_availability).",
+      "method": "GET",
+      "path": "/api/me"
+    },
+    {
+      "name": "list_apartments",
+      "title": "List apartments",
+      "description": "List the rental apartments/properties in the account with their IDs. Use first to find an apartment ID when the user names a property, e.g. 'the Harbor Loft'.",
+      "method": "GET",
+      "path": "/api/apartments"
+    },
+    {
+      "name": "get_apartment",
+      "title": "Get apartment",
+      "description": "Get one apartment in full: location, rooms, capacity, check-in/out times, price settings.",
+      "method": "GET",
+      "path": "/api/apartments/{apartmentId}",
+      "params": { "apartmentId": { "in": "path", "type": "integer", "required": true, "description": "Apartment ID from list_apartments." } }
+    },
+    {
+      "name": "list_reservations",
+      "title": "List reservations",
+      "description": "List bookings with guest, apartment, channel, dates and price. Answers 'who is arriving this weekend?', 'what checks out Friday?', 'bookings made this week'. Use arrival/departure windows (YYYY-MM-DD).",
+      "method": "GET",
+      "path": "/api/reservations",
+      "params": {
+        "arrivalFrom": { "in": "query", "type": "string", "description": "Arrivals on or after (YYYY-MM-DD)." },
+        "arrivalTo": { "in": "query", "type": "string", "description": "Arrivals on or before (YYYY-MM-DD)." },
+        "departureFrom": { "in": "query", "type": "string", "description": "Departures on or after (YYYY-MM-DD)." },
+        "departureTo": { "in": "query", "type": "string", "description": "Departures on or before (YYYY-MM-DD)." },
+        "created_from": { "in": "query", "type": "string", "description": "Booked on or after (YYYY-MM-DD)." },
+        "created_to": { "in": "query", "type": "string", "description": "Booked on or before (YYYY-MM-DD)." },
+        "apartmentId": { "in": "query", "type": "integer", "description": "Only this apartment." },
+        "showCancellation": { "in": "query", "type": "boolean", "description": "Include cancelled bookings." },
+        "excludeBlocked": { "in": "query", "type": "boolean", "description": "Hide owner/blocked dates." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Bookings per page (max 100)." }
+      }
+    },
+    {
+      "name": "get_reservation",
+      "title": "Get reservation",
+      "description": "Get one booking in full: guest contact, party size, price, deposit and payment status, notes. Pass includePriceElements for the fee breakdown.",
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}",
+      "params": {
+        "reservationId": { "in": "path", "type": "integer", "required": true, "description": "Reservation ID from list_reservations." },
+        "includePriceElements": { "in": "query", "type": "boolean", "description": "Include the price breakdown." }
+      }
+    },
+    {
+      "name": "get_rates",
+      "title": "Rates and availability",
+      "description": "Daily price, minimum stay and availability for one apartment over a date range. Answers 'what are we charging that week?' and 'is the Harbor Loft free July 4-8?'.",
+      "method": "GET",
+      "path": "/api/rates",
+      "params": {
+        "apartmentId": { "in": "query", "type": "integer", "as": "apartments[]", "required": true, "description": "Apartment ID." },
+        "start_date": { "in": "query", "type": "string", "required": true, "description": "First day (YYYY-MM-DD)." },
+        "end_date": { "in": "query", "type": "string", "required": true, "description": "Last day (YYYY-MM-DD)." }
+      }
+    },
+    {
+      "name": "list_reservation_messages",
+      "title": "Read a guest thread",
+      "description": "Read the messages on a booking. Use before drafting a reply. Pass onlyRelatedToGuest=false for all messages.",
+      "method": "GET",
+      "path": "/api/reservations/{reservationId}/messages",
+      "params": {
+        "reservationId": { "in": "path", "type": "integer", "required": true, "description": "Reservation ID." },
+        "onlyRelatedToGuest": { "in": "query", "type": "boolean", "description": "false to include all messages for the booking." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "list_guests",
+      "title": "List guests",
+      "description": "List guests with contact details and stay counts. Answers 'who are my repeat guests?'.",
+      "method": "GET",
+      "path": "/api/guests",
+      "params": {
+        "page": { "in": "query", "type": "integer", "description": "Page number." },
+        "pageSize": { "in": "query", "type": "integer", "description": "Guests per page (max 100)." }
+      }
+    },
+    {
+      "name": "check_availability",
+      "title": "Check availability and price",
+      "description": "Check which apartments are available for given dates and what they would cost. Read-only. Needs customerId from get_account.",
+      "method": "POST",
+      "path": "/booking/checkApartmentAvailability",
+      "readOnly": true,
+      "params": {
+        "arrivalDate": { "in": "body", "type": "string", "required": true, "description": "Arrival (YYYY-MM-DD)." },
+        "departureDate": { "in": "body", "type": "string", "required": true, "description": "Departure (YYYY-MM-DD)." },
+        "apartments": { "in": "body", "type": "array", "items": "number", "required": true, "description": "Apartment IDs to check (empty list checks all)." },
+        "customerId": { "in": "body", "type": "integer", "required": true, "description": "Customer ID from get_account." },
+        "guests": { "in": "body", "type": "integer", "description": "Number of guests." }
+      }
+    },
+    {
+      "name": "send_message_to_guest",
+      "title": "Message a guest",
+      "description": "Send a message to the guest on a booking. This reaches a real guest: show the exact text and confirm with the user first.",
+      "method": "POST",
+      "path": "/api/reservations/{reservationId}/messages/send-message-to-guest",
+      "params": {
+        "reservationId": { "in": "path", "type": "integer", "required": true, "description": "Reservation ID." },
+        "subject": { "in": "body", "type": "string", "description": "Message subject." },
+        "messageBody": { "in": "body", "type": "string", "required": true, "description": "Message text." }
+      }
+    }
+  ]
+}

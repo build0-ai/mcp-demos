@@ -1,0 +1,133 @@
+{
+  "product": "FieldPulse",
+  "serverName": "fieldpulse",
+  "baseUrl": "https://ywe3crmpll.execute-api.us-east-2.amazonaws.com/stage",
+  "auth": { "type": "header", "header": "x-api-key", "env": "FIELDPULSE_API_KEY" },
+  "tools": [
+    {
+      "name": "list_customers",
+      "title": "Find customers",
+      "description": "Search customers by name, email, phone or address. Answers 'find the Johnson account'. Use first to get a customerId.",
+      "method": "GET",
+      "path": "/customers",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Search text (name, email, phone, address)." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, default 20, max 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." },
+        "sort_dir": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." }
+      }
+    },
+    {
+      "name": "get_customer",
+      "title": "Get customer",
+      "description": "Get one customer in full: contact details, billing and service addresses, notes, status.",
+      "method": "GET",
+      "path": "/customers/{customerId}",
+      "params": { "customerId": { "in": "path", "type": "integer", "required": true, "description": "Customer ID from list_customers." } }
+    },
+    {
+      "name": "list_jobs",
+      "title": "List jobs",
+      "description": "List jobs with customer, status, assigned techs and schedule. Answers 'what jobs were created this week?', 'show open jobs for the Johnson account'. Created dates are UNIX timestamps.",
+      "method": "GET",
+      "path": "/jobs",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Search text." },
+        "status_id": { "in": "query", "type": "string", "description": "Comma-separated status IDs from list_job_status_workflows." },
+        "created_from": { "in": "query", "type": "integer", "description": "Created on or after (UNIX timestamp)." },
+        "created_to": { "in": "query", "type": "integer", "description": "Created on or before (UNIX timestamp)." },
+        "sort_by": { "in": "query", "type": "string", "enum": ["created_at", "updated_at"], "description": "Sort field." },
+        "sort_dir": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, default 20, max 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "get_job",
+      "title": "Get job",
+      "description": "Get one job in full: customer, location, status, assigned techs, schedule, notes. Set with_custom_fields for custom form data.",
+      "method": "GET",
+      "path": "/jobs/{jobId}",
+      "params": {
+        "jobId": { "in": "path", "type": "integer", "required": true, "description": "Job ID from list_jobs." },
+        "with_custom_fields": { "in": "query", "type": "boolean", "description": "Include custom field data." }
+      }
+    },
+    {
+      "name": "list_job_status_workflows",
+      "title": "Job statuses",
+      "description": "List the job status workflows and their statuses, to translate 'completed' or 'in progress' into status IDs for list_jobs.",
+      "method": "GET",
+      "path": "/jobs/status-workflows",
+      "params": { "limit": { "in": "query", "type": "integer", "description": "Max results." } }
+    },
+    {
+      "name": "list_estimates",
+      "title": "List estimates",
+      "description": "List estimates/quotes with customer, status and total. Answers 'which estimates are still waiting on an answer?'.",
+      "method": "GET",
+      "path": "/estimates",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Search text." },
+        "sort_by": { "in": "query", "type": "string", "description": "Attribute to sort by." },
+        "sort_dir": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, default 20, max 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "list_invoices",
+      "title": "List invoices",
+      "description": "List invoices with customer, status, total and balance. Answers 'which invoices are unpaid?' and 'what did we bill the Johnson account?'.",
+      "method": "GET",
+      "path": "/invoices",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Search text." },
+        "sort_by": { "in": "query", "type": "string", "description": "Attribute to sort by." },
+        "sort_dir": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, default 20, max 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "get_invoice",
+      "title": "Get invoice",
+      "description": "Get one invoice in full: line items, taxes, payments applied, balance due.",
+      "method": "GET",
+      "path": "/invoices/{invoiceId}",
+      "params": { "invoiceId": { "in": "path", "type": "integer", "required": true, "description": "Invoice ID from list_invoices." } }
+    },
+    {
+      "name": "list_payments",
+      "title": "List payments",
+      "description": "List payments received. Answers 'what payments came in this week?'.",
+      "method": "GET",
+      "path": "/payments",
+      "params": {
+        "search": { "in": "query", "type": "string", "description": "Search text." },
+        "sort_dir": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "limit": { "in": "query", "type": "integer", "description": "Max results, default 20, max 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number from 1." }
+      }
+    },
+    {
+      "name": "create_customer",
+      "title": "Add a customer",
+      "description": "Create a new customer record. This writes to the live account: show the details and confirm with the user first.",
+      "method": "POST",
+      "path": "/customers",
+      "params": {
+        "first_name": { "in": "body", "type": "string", "description": "First name." },
+        "last_name": { "in": "body", "type": "string", "description": "Last name." },
+        "company_name": { "in": "body", "type": "string", "description": "Company name, if a business." },
+        "email": { "in": "body", "type": "string", "description": "Email." },
+        "phone": { "in": "body", "type": "string", "description": "Phone." },
+        "service_address_1": { "in": "body", "type": "string", "description": "Service address line 1." },
+        "service_address_city": { "in": "body", "type": "string", "description": "Service city." },
+        "service_address_state": { "in": "body", "type": "string", "description": "Service state." },
+        "service_address_zip_code": { "in": "body", "type": "string", "description": "Service ZIP." },
+        "notes": { "in": "body", "type": "string", "description": "Notes." }
+      }
+    }
+  ]
+}

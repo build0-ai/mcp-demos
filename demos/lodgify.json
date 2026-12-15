@@ -1,0 +1,103 @@
+{
+  "product": "Lodgify",
+  "serverName": "lodgify",
+  "baseUrl": "https://api.lodgify.com",
+  "auth": { "type": "header", "header": "X-ApiKey", "env": "LODGIFY_API_KEY" },
+  "tools": [
+    {
+      "name": "list_properties",
+      "title": "List properties",
+      "description": "List the vacation rental properties in the Lodgify account. Use first to find a property ID when the user names a property, e.g. 'the Beach Cottage'. Answers 'what properties do I have?'.",
+      "method": "GET",
+      "path": "/v2/properties",
+      "params": {
+        "includeCount": { "in": "query", "type": "boolean", "description": "Include the total number of properties." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." },
+        "size": { "in": "query", "type": "integer", "description": "Page size, e.g. 25." }
+      }
+    },
+    {
+      "name": "get_property",
+      "title": "Get property",
+      "description": "Get one property in full: address, description, amenities, capacity, photos.",
+      "method": "GET",
+      "path": "/v2/properties/{propertyId}",
+      "params": { "propertyId": { "in": "path", "type": "integer", "required": true, "description": "Property ID from list_properties." } }
+    },
+    {
+      "name": "list_property_rooms",
+      "title": "List room types",
+      "description": "List the room types of a property. Needed to get a room type ID for rates and quotes.",
+      "method": "GET",
+      "path": "/v2/properties/{propertyId}/rooms",
+      "params": { "propertyId": { "in": "path", "type": "integer", "required": true, "description": "Property ID." } }
+    },
+    {
+      "name": "list_bookings",
+      "title": "List bookings",
+      "description": "List bookings with guest, property, dates, status and total. Answers 'who is arriving soon?', 'who is staying right now?', 'past bookings'. stayFilter: Upcoming, Current, Historic or All.",
+      "method": "GET",
+      "path": "/v2/reservations/bookings",
+      "params": {
+        "stayFilter": { "in": "query", "type": "string", "enum": ["Upcoming", "Current", "Historic", "All"], "description": "Which stays to include." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." },
+        "size": { "in": "query", "type": "integer", "description": "Page size, e.g. 50." }
+      }
+    },
+    {
+      "name": "get_booking",
+      "title": "Get booking",
+      "description": "Get one booking in full: guest contact details, party size, dates, price breakdown, payments, source channel. Answers 'what does the Alvarez booking still owe?'.",
+      "method": "GET",
+      "path": "/v2/reservations/bookings/{bookingId}",
+      "params": { "bookingId": { "in": "path", "type": "integer", "required": true, "description": "Booking ID from list_bookings." } }
+    },
+    {
+      "name": "get_availability",
+      "title": "Availability calendar",
+      "description": "Availability for a property over a date range, showing available and booked periods per room type. Answers 'is the Beach Cottage free July 4-8?'.",
+      "method": "GET",
+      "path": "/v2/availability/{propertyId}",
+      "params": {
+        "propertyId": { "in": "path", "type": "integer", "required": true, "description": "Property ID." },
+        "from": { "in": "query", "type": "string", "required": true, "description": "First day (YYYY-MM-DD)." },
+        "to": { "in": "query", "type": "string", "required": true, "description": "Last day (YYYY-MM-DD)." }
+      }
+    },
+    {
+      "name": "get_daily_rates",
+      "title": "Daily rates",
+      "description": "Nightly prices and minimum stay per day for a property and room type. Answers 'what are we charging over Labor Day?'.",
+      "method": "GET",
+      "path": "/v2/rates/calendar",
+      "params": {
+        "HouseId": { "in": "query", "type": "integer", "required": true, "description": "Property ID." },
+        "RoomTypeId": { "in": "query", "type": "integer", "required": true, "description": "Room type ID from list_property_rooms." },
+        "StartDate": { "in": "query", "type": "string", "required": true, "description": "First day (YYYY-MM-DD)." },
+        "EndDate": { "in": "query", "type": "string", "required": true, "description": "Last day (YYYY-MM-DD)." }
+      }
+    },
+    {
+      "name": "get_quote",
+      "title": "Price a stay",
+      "description": "Priced quote for a stay at a property: room rate, fees, taxes, discounts. Answers 'what would 2 adults pay for July 4-8 at the Beach Cottage?'. Does not create a booking.",
+      "method": "GET",
+      "path": "/v2/quote/{propertyId}",
+      "params": {
+        "propertyId": { "in": "path", "type": "integer", "required": true, "description": "Property ID." },
+        "from": { "in": "query", "type": "string", "required": true, "description": "Arrival (YYYY-MM-DD)." },
+        "to": { "in": "query", "type": "string", "required": true, "description": "Departure (YYYY-MM-DD)." },
+        "roomTypeId": { "in": "query", "type": "integer", "as": "roomTypes[0].Id", "required": true, "description": "Room type ID from list_property_rooms." },
+        "adults": { "in": "query", "type": "integer", "as": "guest_breakdown[adults]", "required": true, "description": "Number of adults." }
+      }
+    },
+    {
+      "name": "get_messaging_thread",
+      "title": "Read a guest thread",
+      "description": "Read a guest conversation and its messages by thread GUID (from a booking). Use to summarise what a guest asked.",
+      "method": "GET",
+      "path": "/v2/messaging/{threadGuid}",
+      "params": { "threadGuid": { "in": "path", "type": "string", "required": true, "description": "Thread GUID of the conversation." } }
+    }
+  ]
+}
