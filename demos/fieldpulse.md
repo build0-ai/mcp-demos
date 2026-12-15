@@ -4,6 +4,18 @@ A working prototype that lets service-trade owners and office managers use Field
 Built by Build0 on FieldPulse's public Open API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for service-trade owners and office managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Check today's open jobs | "What jobs are open today?" | daily |
+| Look up a customer | "Find the Johnson account. What is their service address?" | daily |
+| Chase unpaid invoices | "Which invoices are still unpaid?" | weekly |
+| Follow up on estimates | "Which estimates are still pending?" | weekly |
+| Check payments received | "What payments came in this week?" | weekly |
+| Add a new customer | "Add a new customer: Dana Lee, 12 Oak St" | daily |
+| Check a job's status | "Where is the Johnson job at?" | daily |
+
 ## 10 tools, designed for how contractors talk
 
 | Tool | Ask it… |

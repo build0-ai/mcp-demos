@@ -4,6 +4,18 @@ A working prototype that lets HR and hiring managers use JazzHR from inside Clau
 Built by Build0 on JazzHR's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for hiring managers and HR — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Morning list of open jobs | "What jobs do we have open?" | daily |
+| See who applied | "Who applied to the warehouse job today?" | daily |
+| Pipeline check on a job | "How many candidates are at each stage for the warehouse job?" | weekly |
+| Review an applicant | "Pull up Sam Rivera's application" | daily |
+| Advance an applicant | "Move Sam to Interview" | daily |
+| Log interview feedback | "Add a note on Sam: great culture fit" | daily |
+| Review recent hires | "Who did we hire recently?" | monthly |
+
 ## 10 tools, designed for how hiring teams talk
 
 | Tool | Ask it… |

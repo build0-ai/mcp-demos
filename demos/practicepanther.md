@@ -4,6 +4,18 @@ A working prototype that lets law firms use PracticePanther from inside Claude D
 Built by Build0 on PracticePanther's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own credentials.
 
+## Built for attorneys and legal staff — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Pull up a client's matters | "What matters are open for Alvarez?" | daily |
+| Find a contact | "What is Maria Alvarez's phone number?" | daily |
+| Review open tasks | "What tasks are due this week?" | daily |
+| Check billable time | "What time did we log on the Smith estate this month?" | weekly |
+| Chase unpaid invoices | "Which invoices are still unpaid?" | weekly |
+| Log a note on a matter | "Add a note on the Smith matter: client approved settlement" | daily |
+| Catch up on a matter | "What notes are on the Smith estate matter?" | weekly |
+
 ## 10 tools, designed for how attorneys and legal staff talk
 
 | Tool | Ask it… |

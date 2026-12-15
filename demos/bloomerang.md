@@ -4,6 +4,18 @@ A working prototype that lets nonprofit development teams use Bloomerang from in
 Built by Build0 on Bloomerang's public REST API (v2). It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key.
 
+## Built for fundraisers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| Prep for a donor call | "Pull up Mary Johnson. What's her lifetime giving and last gift?" | daily |
+| Log a call or meeting | "Log a call with Mary: she will renew in March" | daily |
+| Check when we last reached out | "When did we last talk to Mary?" | weekly |
+| Review recent gifts | "What gifts came in this week?" | daily |
+| Check giving to a campaign | "Show gifts to the Spring Appeal" | monthly |
+| Review new constituents | "Who did we add this month?" | weekly |
+| See where a donor's money went | "Which funds did the Garcia family give to?" | monthly |
+
 ## 10 tools, designed for how fundraisers talk
 
 | Tool | Ask it… |

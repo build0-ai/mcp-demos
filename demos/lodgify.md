@@ -4,6 +4,18 @@ A working prototype that lets vacation rental managers use Lodgify from inside C
 Built by Build0 on Lodgify's public API. It is unofficial, and nothing goes through our servers:
 it runs on your machine and uses your own API key. This prototype is read-only.
 
+## Built for vacation rental managers — jobs it handles
+
+| Job | What you'd ask | How often |
+|---|---|---|
+| See who is arriving | "Who is arriving this weekend?" | daily |
+| See who is staying now | "Who is staying right now?" | daily |
+| Check what a guest still owes | "What does the Alvarez booking still owe?" | weekly |
+| Check availability for an inquiry | "Is the Beach Cottage free June 10 to 17?" | daily |
+| Quote a stay | "Quote the Beach Cottage for 4 guests, June 10 to 17" | daily |
+| Review nightly rates | "What are our rates for July at the Beach Cottage?" | monthly |
+| Catch up on a guest conversation | "Show the message thread for the Alvarez booking" | daily |
+
 ## 9 tools, designed for how vacation rental managers talk
 
 | Tool | Ask it… |
