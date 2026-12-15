@@ -1,0 +1,113 @@
+{
+  "product": "Breeze ChMS",
+  "serverName": "breeze-chms",
+  "baseUrl": "https://${BREEZE_SUBDOMAIN}.breezechms.com/api",
+  "auth": { "type": "header", "env": "BREEZE_API_KEY", "header": "Api-Key" },
+  "headers": { "User-Agent": "Build0 MCP demo (team@build0.ai)" },
+  "tools": [
+    {
+      "name": "find_people",
+      "title": "Find people",
+      "description": "List people in the church database, optionally filtered by profile fields or tags. Without 'details' you get only id and name (fast); with details=1 you get every profile field. Answers 'who is in the Youth Group tag?' and 'find everyone named Smith'. For a filter, first call list_profile_fields and list_tags to get the field and tag ids, then pass a JSON filter such as {\"tag_contains\":\"y_16681\"} or {\"2000138015\":\"226-227\"}.",
+      "method": "GET",
+      "path": "/people",
+      "params": {
+        "filter_json": { "in": "query", "type": "string", "description": "JSON object of filters keyed by profile field id (or tag_contains for a tag, as y_<tag id>), e.g. {\"tag_contains\":\"y_16681\"}." },
+        "details": { "in": "query", "type": "integer", "description": "1 = return every profile field for each person; 0 (default) = only id and name." },
+        "limit": { "in": "query", "type": "integer", "description": "Number of people to return. 0 or omitted returns everyone." },
+        "offset": { "in": "query", "type": "integer", "description": "Number of people to skip, for paging." }
+      }
+    },
+    {
+      "name": "get_person",
+      "title": "Get a person's profile",
+      "description": "Get one person's full profile: contact details, family, and custom profile fields. Personal data about congregants is sensitive: only fetch what the user asked for. Answers 'pull up Jane Smith's profile' and 'what's Tom's phone number?'. Use find_people to get the id.",
+      "method": "GET",
+      "path": "/people/{id}",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Person ID (from find_people)." },
+        "details": { "in": "query", "type": "integer", "description": "1 = include all profile fields (default); 0 = only id and name." }
+      }
+    },
+    {
+      "name": "list_profile_fields",
+      "title": "List profile fields",
+      "description": "List the profile sections and fields your church has set up (name, type, id). The assistant uses this to turn 'baptism date' or 'membership status' into the field id needed by find_people filters.",
+      "method": "GET",
+      "path": "/profile"
+    },
+    {
+      "name": "list_tags",
+      "title": "List tags",
+      "description": "List tags (groups people are labelled with, e.g. 'Youth Group', 'New Members'), optionally within one folder. Answers 'what tags and groups do we have?'. Used to resolve a tag name to its id.",
+      "method": "GET",
+      "path": "/tags/list_tags",
+      "params": { "folder_id": { "in": "query", "type": "string", "description": "Only return tags in this tag folder." } }
+    },
+    {
+      "name": "assign_tag_to_person",
+      "title": "Add a tag to a person",
+      "description": "WRITES DATA: tags a person (e.g. adds them to the 'New Members' tag). Always confirm with the user first, naming the person and the tag, before calling this.",
+      "method": "GET",
+      "readOnly": false,
+      "path": "/tags/assign",
+      "params": {
+        "person_id": { "in": "query", "type": "string", "required": true, "description": "Person ID (from find_people)." },
+        "tag_id": { "in": "query", "type": "string", "required": true, "description": "Tag ID (from list_tags)." }
+      }
+    },
+    {
+      "name": "list_events",
+      "title": "List events and services",
+      "description": "List calendar events and service times in a date range, with the instance_id needed for attendance and volunteers. Dates are YYYY-MM-DD; by default it returns the current month. Answers 'what's on this Sunday?' and 'what events do we have next month?'.",
+      "method": "GET",
+      "path": "/events",
+      "params": {
+        "start": { "in": "query", "type": "string", "description": "Events on or after this date (YYYY-MM-DD)." },
+        "end": { "in": "query", "type": "string", "description": "Events on or before this date (YYYY-MM-DD)." },
+        "category_id": { "in": "query", "type": "string", "description": "Only events in this calendar category." },
+        "details": { "in": "query", "type": "integer", "description": "1 = include full event details." },
+        "limit": { "in": "query", "type": "integer", "description": "Maximum number of events to return." }
+      }
+    },
+    {
+      "name": "list_event_attendance",
+      "title": "Who attended an event",
+      "description": "List who checked in to one event instance (or the anonymous head count with type=anonymous). Answers 'who was at Sunday service?' and 'how many came to Wednesday night?'. Get the instance_id from list_events.",
+      "method": "GET",
+      "path": "/events/attendance/list",
+      "params": {
+        "instance_id": { "in": "query", "type": "string", "required": true, "description": "Event instance ID (from list_events)." },
+        "details": { "in": "query", "type": "boolean", "description": "true = include each person's details." },
+        "type": { "in": "query", "type": "string", "enum": ["person", "anonymous"], "description": "'person' (default) for named check-ins, 'anonymous' for head counts." }
+      }
+    },
+    {
+      "name": "list_event_volunteers",
+      "title": "Who's volunteering",
+      "description": "List the volunteers scheduled for one event instance and the roles they hold. Answers 'who is serving this Sunday?' and 'who's on the greeter team?'.",
+      "method": "GET",
+      "path": "/volunteers/list",
+      "params": { "instance_id": { "in": "query", "type": "string", "required": true, "description": "Event instance ID (from list_events)." } }
+    },
+    {
+      "name": "list_forms",
+      "title": "List forms",
+      "description": "List the forms your church has built (connection cards, registrations, sign-ups) with their ids. Answers 'what forms do we have?'.",
+      "method": "GET",
+      "path": "/forms/list_forms",
+      "params": { "is_archived": { "in": "query", "type": "boolean", "description": "true = list archived forms instead of active ones." } }
+    },
+    {
+      "name": "list_form_entries",
+      "title": "Form submissions",
+      "description": "List the submissions to one form, for example connection cards or event sign-ups. Answers 'who filled out the visitor card?' and 'who signed up for the retreat?'. Get the form_id from list_forms.",
+      "method": "GET",
+      "path": "/forms/list_form_entries",
+      "params": {
+        "form_id": { "in": "query", "type": "string", "required": true, "description": "Form ID (from list_forms)." },
+        "details": { "in": "query", "type": "integer", "description": "1 = include the person's details with each entry." }
+      }
+    }
+  ]
+}
