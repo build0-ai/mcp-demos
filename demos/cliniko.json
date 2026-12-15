@@ -1,0 +1,114 @@
+{
+  "product": "Cliniko",
+  "serverName": "cliniko",
+  "baseUrl": "https://api.au1.cliniko.com/v1",
+  "baseUrlEnv": "CLINIKO_BASE_URL",
+  "auth": { "type": "basic", "env": "CLINIKO_API_KEY", "basicFormat": "{secret}:" },
+  "headers": { "User-Agent": "Build0 MCP demo (team@build0.ai)" },
+  "tools": [
+    {
+      "name": "list_appointments",
+      "title": "Find appointments",
+      "description": "List individual appointments, filtered by time window, practitioner, patient, business or appointment type. Each filter is a Cliniko filter string, e.g. 'starts_at:>=2026-12-15T00:00:00Z', 'starts_at:<2026-12-16T00:00:00Z', 'practitioner_id:=12', 'patient_id:=345', 'cancelled_at:?' (cancelled). Answers 'what does Dr Lee have tomorrow?', 'who's booked in this afternoon?', 'which appointments were cancelled this week?'.",
+      "method": "GET",
+      "path": "/individual_appointments",
+      "params": {
+        "filters": { "in": "query", "as": "q[]", "repeat": true, "type": "array", "description": "Filter strings in the form field:operatorvalue. Fields: starts_at, ends_at, cancelled_at, created_at, patient_id, practitioner_id, business_id, appointment_type_id. DateTime operators: >= > <= < ; numeric: = != ." },
+        "sort": { "in": "query", "type": "string", "description": "Sort field with optional direction, e.g. 'starts_at:asc'." },
+        "per_page": { "in": "query", "type": "integer", "description": "Page size, up to 100 (default 50)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "get_appointment",
+      "title": "Get appointment",
+      "description": "Get one individual appointment: time, practitioner, patient link, appointment type, business, status (cancelled / did not arrive) and notes field.",
+      "method": "GET",
+      "path": "/individual_appointments/{id}",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Appointment ID." } }
+    },
+    {
+      "name": "search_patients",
+      "title": "Find patients",
+      "description": "Search patients by name, email or date of birth using filter strings, e.g. 'last_name:~Smith' (contains), 'first_name:=Jane', 'email:=jane@example.com', 'date_of_birth:=1985-04-02'. Answers 'find Jane Smith' and 'what's the patient id for the 9am client?'. Returns patient demographics only.",
+      "method": "GET",
+      "path": "/patients",
+      "params": {
+        "filters": { "in": "query", "as": "q[]", "repeat": true, "type": "array", "description": "Filter strings. Fields: first_name, last_name, email, date_of_birth, created_at, updated_at. String operators: = != ~ (contains) ~~ (wildcard %)." },
+        "per_page": { "in": "query", "type": "integer", "description": "Page size, up to 100 (default 50)." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "get_patient",
+      "title": "Get patient",
+      "description": "Get one patient's record: contact details, date of birth, notes field, referral source and links to their appointments and invoices. Patient data is sensitive: only fetch what the user asked for.",
+      "method": "GET",
+      "path": "/patients/{id}",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Patient ID (from search_patients)." } }
+    },
+    {
+      "name": "list_practitioners",
+      "title": "List practitioners",
+      "description": "List active practitioners with their ids. Used to resolve a practitioner's name to an id for appointment and availability queries. Answers 'who works here?'.",
+      "method": "GET",
+      "path": "/practitioners",
+      "params": {
+        "per_page": { "in": "query", "type": "integer", "description": "Page size, up to 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "list_businesses",
+      "title": "List clinic locations",
+      "description": "List your businesses (clinic locations) and their ids. Answers 'which locations do we have?'.",
+      "method": "GET",
+      "path": "/businesses"
+    },
+    {
+      "name": "list_appointment_types",
+      "title": "List appointment types",
+      "description": "List appointment types (e.g. Initial consult, Follow-up) with duration and ids. Answers 'what services do we offer and how long are they?'.",
+      "method": "GET",
+      "path": "/appointment_types",
+      "params": {
+        "per_page": { "in": "query", "type": "integer", "description": "Page size, up to 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "find_available_times",
+      "title": "Find free appointment slots",
+      "description": "List open appointment times for a practitioner, location and appointment type. 'from' and 'to' are dates (max 7 days apart, not in the past). Answers 'when can Dr Lee see a new patient this week?' and 'what's free Thursday?'. Look up the three ids with list_businesses, list_practitioners and list_appointment_types first.",
+      "method": "GET",
+      "path": "/businesses/{business_id}/practitioners/{practitioner_id}/appointment_types/{appointment_type_id}/available_times",
+      "params": {
+        "business_id": { "in": "path", "type": "string", "required": true, "description": "Business (location) ID." },
+        "practitioner_id": { "in": "path", "type": "string", "required": true, "description": "Practitioner ID." },
+        "appointment_type_id": { "in": "path", "type": "string", "required": true, "description": "Appointment type ID." },
+        "from": { "in": "query", "type": "string", "required": true, "description": "Start date YYYY-MM-DD." },
+        "to": { "in": "query", "type": "string", "required": true, "description": "End date YYYY-MM-DD (at most 7 days after from)." }
+      }
+    },
+    {
+      "name": "list_invoices",
+      "title": "List invoices",
+      "description": "List invoices filtered by issue date or status, e.g. 'issue_date:>=2026-12-01', 'status:=10' (10 is open / unpaid). Answers 'which invoices are still open?' and 'what did we invoice this month?'.",
+      "method": "GET",
+      "path": "/invoices",
+      "params": {
+        "filters": { "in": "query", "as": "q[]", "repeat": true, "type": "array", "description": "Filter strings. Fields: issue_date (Date), number (Integer), status (Integer); operators = >= > <= <." },
+        "per_page": { "in": "query", "type": "integer", "description": "Page size, up to 100." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "list_patient_invoices",
+      "title": "A patient's invoices",
+      "description": "List the invoices for one patient. Answers 'does Jane have anything outstanding?'.",
+      "method": "GET",
+      "path": "/patients/{patient_id}/invoices",
+      "params": { "patient_id": { "in": "path", "type": "string", "required": true, "description": "Patient ID (from search_patients)." } }
+    }
+  ]
+}

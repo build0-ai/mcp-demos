@@ -1,0 +1,97 @@
+{
+  "product": "Bill4Time",
+  "serverName": "bill4time",
+  "baseUrl": "https://secure.bill4time.com/b4t-api/${BILL4TIME_API_KEY}/v1",
+  "auth": { "type": "none", "env": "BILL4TIME_API_KEY" },
+  "tools": [
+    {
+      "name": "list_time_entries",
+      "title": "Find time entries",
+      "description": "List time entries, filtered with an OData $filter such as \"entryDate ge 2026-12-01\", \"userName eq 'Jane Doe'\", \"projectId eq 123\", \"invoiceId eq 10002\" or \"billingStatus eq 'Unbilled'\" (combine with 'and'). Returns hours, rate, billable amount, description, user, client and matter. Answers 'what did I log this week?', 'how many unbilled hours does the Acme matter have?', 'who hasn't entered time this week?'.",
+      "method": "GET",
+      "path": "/timeEntries",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"entryDate ge 2026-12-01 and projectId eq 123\". Operators: eq ne gt ge lt le. Fields: id, clientId, clientName, projectId, projectName, userId, userName, entryDate, createdDate, invoiceId, isBillable, billingStatus." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'entryDate desc'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows to return, e.g. 50." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip for paging." }
+      }
+    },
+    {
+      "name": "list_projects",
+      "title": "Find matters / projects",
+      "description": "List projects (matters/cases) with client, status (Open or Closed), billing method (Hourly, Flat Fee, Percentage), assigned attorney and due date. Filter e.g. \"status eq 'Open'\" or \"clientName eq 'Acme'\". Answers 'which matters are open for Acme?' and 'what flat-fee matters do we have?'.",
+      "method": "GET",
+      "path": "/projects",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"status eq 'Open'\". Fields: id, projectName, clientId, clientName, status, billingMethod, createdDate, projectDueDate." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'projectName'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip." }
+      }
+    },
+    {
+      "name": "list_clients",
+      "title": "Find clients",
+      "description": "List clients with status (Active or Disabled), contact details, account manager and billing rate type. Answers 'find the Acme client record' and 'which clients are inactive?'.",
+      "method": "GET",
+      "path": "/clients",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"status eq 'Active'\" or \"clientName eq 'Acme Corp'\". Fields: id, clientName, status, clientType, accountManagerName, creationDate." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'clientName'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip." }
+      }
+    },
+    {
+      "name": "list_invoices",
+      "title": "Find invoices",
+      "description": "List invoices with client, matter, invoice date, status (prebill or finalized), paidStatus (Unpaid, Partially Paid, Paid) and amounts (invoiceAmount, laborAmount, expenseAmount). Filter e.g. \"paidStatus eq 'Unpaid'\" or \"clientName eq 'Acme'\". Answers 'which invoices are unpaid?', 'what's sitting in prebill?', 'what did we bill Acme last quarter?'.",
+      "method": "GET",
+      "path": "/invoices",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"paidStatus eq 'Unpaid' and status eq 'finalized'\". Fields: id, clientId, clientName, projectId, invoiceDate, status, paidStatus, invoiceAmount." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'invoiceDate desc'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip." }
+      }
+    },
+    {
+      "name": "list_payments",
+      "title": "Find payments",
+      "description": "List payments received with client, matter, amount, date, method and check number. Answers 'what payments came in this month?' and 'has Acme paid yet?'.",
+      "method": "GET",
+      "path": "/payments",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"paymentDate ge 2026-12-01\". Fields: id, clientId, clientName, projectId, paymentAmount, paymentDate, paymentMethod." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'paymentDate desc'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip." }
+      }
+    },
+    {
+      "name": "list_expenses",
+      "title": "Find expenses",
+      "description": "List billable and non-billable expenses (filing fees, copies, travel) with client, matter, cost and sell price, date and invoice. Answers 'what expenses haven't been billed on the Smith matter?'.",
+      "method": "GET",
+      "path": "/expenses",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"projectId eq 123 and billingStatus eq 'Unbilled'\". Fields: id, clientId, projectId, userId, expenseDate, invoiceId, billingStatus." },
+        "orderby": { "in": "query", "as": "$orderby", "type": "string", "description": "e.g. 'expenseDate desc'." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." },
+        "skip": { "in": "query", "as": "$skip", "type": "integer", "description": "Rows to skip." }
+      }
+    },
+    {
+      "name": "list_users",
+      "title": "List staff",
+      "description": "List staff users (attorneys, staff) with type, status, department and billing rate. Used to resolve a name to a user id. Answers 'who is on the team?' and 'what's Jane's billing rate?'.",
+      "method": "GET",
+      "path": "/users",
+      "params": {
+        "filter": { "in": "query", "as": "$filter", "type": "string", "description": "OData filter, e.g. \"id eq 2\" or \"status eq 'Active'\"." },
+        "top": { "in": "query", "as": "$top", "type": "integer", "description": "Max rows." }
+      }
+    }
+  ]
+}

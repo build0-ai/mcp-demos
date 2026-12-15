@@ -17,7 +17,7 @@ if (!name || !existsSync(file)) {
   process.exit(1);
 }
 const m = JSON.parse(readFileSync(file, 'utf8'));
-const baseUrl = (process.env[m.baseUrlEnv || ''] || m.baseUrl).replace(/\/$/, '');
+const baseUrl = (process.env[m.baseUrlEnv || ''] || m.baseUrl).replace(/\$\{(\w+)\}/g, (_, e) => encodeURIComponent(process.env[e] || '')).replace(/\/$/, '');
 
 function zodFor(p) {
   let t;
@@ -66,6 +66,7 @@ for (const t of m.tools) {
       const key = spec.as || k;
       if (spec.in === 'path') p = p.replace(`{${key}}`, encodeURIComponent(String(v)));
       else if (spec.in === 'segment') p += '/' + encodeURIComponent(key) + '/' + encodeURIComponent(String(v));
+      else if (spec.in === 'query' && spec.repeat && Array.isArray(v)) v.forEach((x) => query.append(key, String(x)));
       else if (spec.in === 'query') query.set(key, Array.isArray(v) ? v.join(',') : String(v));
       else if (key.includes('.')) {
         const parts = key.split('.'); let o = body;

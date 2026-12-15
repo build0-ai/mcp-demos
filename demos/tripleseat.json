@@ -1,0 +1,128 @@
+{
+  "product": "Tripleseat",
+  "serverName": "tripleseat",
+  "baseUrl": "https://api.tripleseat.com",
+  "auth": { "type": "bearer", "env": "TRIPLESEAT_ACCESS_TOKEN" },
+  "tools": [
+    {
+      "name": "search_events",
+      "title": "Find events",
+      "description": "Search events (parties, weddings, corporate dinners, buyouts) by name, date window, status or location. Status is PROSPECT, TENTATIVE, DEFINITE or CLOSED. Set show_financial to true for totals. Answers 'what's on the books next weekend?', 'which tentative events still need a decision?', 'what did we host last month?'.",
+      "method": "GET",
+      "path": "/v1/events/search.json",
+      "params": {
+        "query": { "in": "query", "type": "string", "description": "Text to match event names." },
+        "status": { "in": "query", "type": "string", "enum": ["PROSPECT", "TENTATIVE", "DEFINITE", "CLOSED"], "description": "Event status." },
+        "event_start_date": { "in": "query", "type": "string", "description": "Events starting on or after this date (YYYY-MM-DD)." },
+        "event_end_date": { "in": "query", "type": "string", "description": "Events starting on or before this date (YYYY-MM-DD)." },
+        "location_ids": { "in": "query", "type": "string", "description": "Comma-separated location IDs (see list_locations)." },
+        "show_financial": { "in": "query", "type": "boolean", "description": "Include financial data (totals, deposits)." },
+        "order": { "in": "query", "type": "string", "enum": ["created_at", "updated_at", "name", "event_start"], "description": "Sort field." },
+        "sort_direction": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "page": { "in": "query", "type": "integer", "description": "Page number (50 per page, starts at 1)." }
+      }
+    },
+    {
+      "name": "get_event",
+      "title": "Get event",
+      "description": "Get one event in full: bookings, rooms, guest count, times, status and (optionally) financials. Use the event id from search_events.",
+      "method": "GET",
+      "path": "/v1/events/{id}.json",
+      "params": {
+        "id": { "in": "path", "type": "integer", "required": true, "description": "Event ID." },
+        "show_financial": { "in": "query", "type": "boolean", "description": "Include financial data." }
+      }
+    },
+    {
+      "name": "search_bookings",
+      "title": "Find bookings",
+      "description": "Search bookings (the deal/inquiry that groups one or more events) by name or date. Answers 'which bookings start this month?' and 'pull up the Smith wedding booking'.",
+      "method": "GET",
+      "path": "/v1/bookings/search.json",
+      "params": {
+        "query": { "in": "query", "type": "string", "description": "General search text." },
+        "status": { "in": "query", "type": "string", "description": "Booking status." },
+        "booking_start_date": { "in": "query", "type": "string", "description": "Bookings starting on or after this date (YYYY-MM-DD)." },
+        "booking_end_date": { "in": "query", "type": "string", "description": "Bookings starting on or before this date (YYYY-MM-DD)." },
+        "order": { "in": "query", "type": "string", "enum": ["created_at", "updated_at", "name"], "description": "Sort field." },
+        "sort_direction": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "page": { "in": "query", "type": "integer", "description": "Page number (50 per page)." }
+      }
+    },
+    {
+      "name": "get_booking",
+      "title": "Get booking",
+      "description": "Get one booking in full with its events, contact and account.",
+      "method": "GET",
+      "path": "/v1/bookings/{id}.json",
+      "params": { "id": { "in": "path", "type": "integer", "required": true, "description": "Booking ID." } }
+    },
+    {
+      "name": "search_leads",
+      "title": "Find leads",
+      "description": "Search new inquiries (leads) by name, status or creation date. Answers 'what new inquiries came in this week?' and 'which leads haven't been followed up?'.",
+      "method": "GET",
+      "path": "/v1/leads/search.json",
+      "params": {
+        "query": { "in": "query", "type": "string", "description": "Text to match lead name." },
+        "lead_status": { "in": "query", "type": "string", "description": "Lead status." },
+        "created_after": { "in": "query", "type": "string", "description": "Leads created after this date (YYYY-MM-DD)." },
+        "created_before": { "in": "query", "type": "string", "description": "Leads created before this date (YYYY-MM-DD)." },
+        "order": { "in": "query", "type": "string", "enum": ["created_at", "updated_at"], "description": "Sort field." },
+        "sort_direction": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "page": { "in": "query", "type": "integer", "description": "Page number (50 per page)." }
+      }
+    },
+    {
+      "name": "search_contacts",
+      "title": "Find contacts",
+      "description": "Search customer contacts by name. Answers 'find Jane Smith' and 'who is the contact for the Acme holiday party?'.",
+      "method": "GET",
+      "path": "/v1/contacts/search.json",
+      "params": {
+        "query": { "in": "query", "type": "string", "description": "Text to match contact names." },
+        "order": { "in": "query", "type": "string", "enum": ["created_at", "updated_at"], "description": "Sort field." },
+        "sort_direction": { "in": "query", "type": "string", "enum": ["asc", "desc"], "description": "Sort direction." },
+        "page": { "in": "query", "type": "integer", "description": "Page number (50 per page)." }
+      }
+    },
+    {
+      "name": "search_accounts",
+      "title": "Find accounts (companies)",
+      "description": "Search company accounts by name. Answers 'do we have an account for Acme Corp?' and 'show me our repeat corporate clients'.",
+      "method": "GET",
+      "path": "/v1/accounts/search.json",
+      "params": {
+        "query": { "in": "query", "type": "string", "description": "Text to match account names." },
+        "page": { "in": "query", "type": "integer", "description": "Page number (50 per page)." }
+      }
+    },
+    {
+      "name": "list_locations",
+      "title": "List venues / locations",
+      "description": "List your venues/locations and their ids, used to filter events by location. Answers 'which locations do we have?'.",
+      "method": "GET",
+      "path": "/v1/locations.json"
+    },
+    {
+      "name": "list_event_notes",
+      "title": "Event notes",
+      "description": "List the notes logged on an event. Answers 'what have we noted on the Acme dinner?'.",
+      "method": "GET",
+      "path": "/v1/events/{event_id}/notes.json",
+      "params": { "event_id": { "in": "path", "type": "integer", "required": true, "description": "Event ID." } }
+    },
+    {
+      "name": "add_event_note",
+      "title": "Add a note to an event",
+      "description": "Add a note to an event (e.g. 'Client wants vegan option, 3 guests'). Always confirm the exact text and the event with the user first.",
+      "method": "POST",
+      "path": "/v1/events/{event_id}/notes.json",
+      "bodyWrap": "note",
+      "params": {
+        "event_id": { "in": "path", "type": "integer", "required": true, "description": "Event ID." },
+        "body": { "in": "body", "type": "string", "required": true, "description": "Note text." }
+      }
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "product": "Bookeo",
+  "serverName": "bookeo",
+  "baseUrl": "https://api.bookeo.com/v2",
+  "auth": { "type": "header", "header": "X-Bookeo-secretKey", "env": "BOOKEO_SECRET_KEY" },
+  "headers": { "X-Bookeo-apiKey": "${BOOKEO_API_KEY}" },
+  "tools": [
+    {
+      "name": "list_bookings",
+      "title": "Find bookings",
+      "description": "List bookings that start within a date range (startTime and endTime must be given together, ISO 8601 with timezone, max range per Bookeo limits), optionally for one tour/activity. Set expand_customer / expand_participants for names and contact details. Answers 'who's booked on tomorrow's tours?', 'how many bookings do we have this weekend?', 'what changed since this morning?'.",
+      "method": "GET",
+      "path": "/bookings",
+      "params": {
+        "startTime": { "in": "query", "type": "string", "description": "Bookings starting on or after this time, e.g. '2026-12-15T00:00:00-05:00'. Requires endTime." },
+        "endTime": { "in": "query", "type": "string", "description": "Bookings starting on or before this time, e.g. '2026-12-16T00:00:00-05:00'. Requires startTime." },
+        "lastUpdatedStartTime": { "in": "query", "type": "string", "description": "Only bookings created or changed on or after this time. Requires lastUpdatedEndTime." },
+        "lastUpdatedEndTime": { "in": "query", "type": "string", "description": "Only bookings created or changed on or before this time." },
+        "productId": { "in": "query", "type": "string", "description": "Only this tour/activity (id from list_products)." },
+        "includeCanceled": { "in": "query", "type": "boolean", "description": "Include canceled bookings (default false)." },
+        "expandCustomer": { "in": "query", "type": "boolean", "description": "Include full customer details." },
+        "expandParticipants": { "in": "query", "type": "boolean", "description": "Include participant details." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." },
+        "pageNavigationToken": { "in": "query", "type": "string", "description": "Token from a previous response to get the next page." },
+        "pageNumber": { "in": "query", "type": "integer", "description": "Page to fetch (with pageNavigationToken)." }
+      }
+    },
+    {
+      "name": "get_booking",
+      "title": "Get booking",
+      "description": "Get one booking in full by booking number: product, start time, participants, price, payment status, customer.",
+      "method": "GET",
+      "path": "/bookings/{bookingNumber}",
+      "params": {
+        "bookingNumber": { "in": "path", "type": "string", "required": true, "description": "Bookeo booking number." },
+        "expandCustomer": { "in": "query", "type": "boolean", "description": "Include full customer details." },
+        "expandParticipants": { "in": "query", "type": "boolean", "description": "Include participant details." }
+      }
+    },
+    {
+      "name": "list_booking_payments",
+      "title": "Payments on a booking",
+      "description": "List the payments recorded against one booking. Answers 'has the Smith party paid their deposit?'.",
+      "method": "GET",
+      "path": "/bookings/{bookingNumber}/payments",
+      "params": { "bookingNumber": { "in": "path", "type": "string", "required": true, "description": "Bookeo booking number." } }
+    },
+    {
+      "name": "search_customers",
+      "title": "Find customers",
+      "description": "Search customers by name, first name, last name or email. Answers 'find Jane Smith' and 'do we have a customer with this email?'.",
+      "method": "GET",
+      "path": "/customers",
+      "params": {
+        "searchText": { "in": "query", "type": "string", "description": "Text to search for." },
+        "searchField": { "in": "query", "type": "string", "enum": ["name", "firstName", "lastName", "emailAddress"], "description": "Field to search in." },
+        "createdSince": { "in": "query", "type": "string", "description": "Only customers created since this ISO time." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." },
+        "pageNavigationToken": { "in": "query", "type": "string", "description": "Token for the next page." }
+      }
+    },
+    {
+      "name": "get_customer",
+      "title": "Get customer",
+      "description": "Get one customer's profile and contact details by id.",
+      "method": "GET",
+      "path": "/customers/{id}",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Customer id." } }
+    },
+    {
+      "name": "list_customer_bookings",
+      "title": "A customer's bookings",
+      "description": "List one customer's bookings in a date range. Answers 'what has Jane booked with us before?' and 'is this a repeat guest?'.",
+      "method": "GET",
+      "path": "/customers/{id}/bookings",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Customer id (from search_customers)." },
+        "beginDate": { "in": "query", "type": "string", "description": "Start of range (ISO 8601)." },
+        "endDate": { "in": "query", "type": "string", "description": "End of range (ISO 8601)." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." }
+      }
+    },
+    {
+      "name": "list_products",
+      "title": "List tours / activities",
+      "description": "List your bookable products (tours, activities, classes) with ids, names and type (fixed, flexible, course...). Used to resolve a tour name to its id. Answers 'what tours do we offer?'.",
+      "method": "GET",
+      "path": "/settings/products",
+      "params": {
+        "type": { "in": "query", "type": "string", "description": "Product type filter, e.g. 'fixed', 'flexible', 'fixedCourse'." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." }
+      }
+    },
+    {
+      "name": "check_availability",
+      "title": "Check availability",
+      "description": "List available time slots for a tour/activity in a date range (startTime and endTime ISO 8601 with timezone, required). Answers 'do we have space on the sunset cruise Saturday?' and 'when is the next open slot?'.",
+      "method": "GET",
+      "path": "/availability/slots",
+      "params": {
+        "productId": { "in": "query", "type": "string", "description": "Product id from list_products." },
+        "startTime": { "in": "query", "type": "string", "required": true, "description": "Search from, e.g. '2026-12-19T00:00:00-05:00'." },
+        "endTime": { "in": "query", "type": "string", "required": true, "description": "Search to, e.g. '2026-12-20T00:00:00-05:00'." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." }
+      }
+    },
+    {
+      "name": "list_payments",
+      "title": "List payments",
+      "description": "List payments received in a date range, optionally by method. Answers 'what did we take in this week?' and 'which payments were cash?'.",
+      "method": "GET",
+      "path": "/payments",
+      "params": {
+        "startTime": { "in": "query", "type": "string", "description": "Payments on or after this time (ISO 8601)." },
+        "endTime": { "in": "query", "type": "string", "description": "Payments on or before this time (ISO 8601)." },
+        "paymentMethod": { "in": "query", "type": "string", "description": "Filter by payment method." },
+        "expandCustomer": { "in": "query", "type": "boolean", "description": "Include customer details." },
+        "itemsPerPage": { "in": "query", "type": "integer", "description": "Page size." }
+      }
+    },
+    {
+      "name": "get_business_info",
+      "title": "Business settings",
+      "description": "Get your business profile and settings (name, timezone, currency). Useful first call to confirm the connection works and to know the timezone for date ranges.",
+      "method": "GET",
+      "path": "/settings/business"
+    }
+  ]
+}
