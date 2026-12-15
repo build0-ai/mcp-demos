@@ -58,7 +58,7 @@ for (const t of m.tools) {
       return { isError: true, content: [{ type: 'text', text: `Set ${m.auth.env} to your ${m.product} API key in this MCP server's env config.` }] };
     }
     let p = t.path;
-    const query = new URLSearchParams(t.fixedQuery || {});
+    const query = new URLSearchParams(Object.fromEntries(Object.entries(t.fixedQuery || {}).map(([k, v]) => [k, String(v).replace(/\$\{(\w+)\}/g, (_, e) => process.env[e] || '')])));
     const body = { ...(t.fixedBody || {}) };
     for (const [k, spec] of Object.entries(t.params || {})) {
       const v = args[k];
@@ -66,6 +66,7 @@ for (const t of m.tools) {
       const key = spec.as || k;
       if (spec.in === 'path') p = p.replace(`{${key}}`, encodeURIComponent(String(v)));
       else if (spec.in === 'segment') p += '/' + encodeURIComponent(key) + '/' + encodeURIComponent(String(v));
+      else if (spec.in === 'query' && spec.spread && v && typeof v === 'object' && !Array.isArray(v)) Object.entries(v).forEach(([fk, fv]) => query.set(fk, String(fv)));
       else if (spec.in === 'query' && spec.repeat && Array.isArray(v)) v.forEach((x) => query.append(key, String(x)));
       else if (spec.in === 'query') query.set(key, Array.isArray(v) ? v.join(',') : String(v));
       else if (key.includes('.')) {

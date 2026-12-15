@@ -1,0 +1,236 @@
+{
+  "product": "SmartMoving",
+  "serverName": "smartmoving",
+  "baseUrl": "https://api-public.smartmoving.com/v1",
+  "auth": {
+    "type": "header",
+    "header": "x-api-key",
+    "env": "SMARTMOVING_API_KEY"
+  },
+  "tools": [
+    {
+      "name": "list_leads",
+      "title": "List leads",
+      "description": "List leads that have come in, a page at a time. Answers 'what new leads came in today?', 'who's waiting for a quote?'.",
+      "method": "GET",
+      "path": "/api/leads",
+      "params": {
+        "Page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number (default 1)."
+        },
+        "PageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results per page."
+        }
+      }
+    },
+    {
+      "name": "get_lead",
+      "title": "Get lead",
+      "description": "Get one lead: contact details, move date, origin and destination, move size, referral source and status.",
+      "method": "GET",
+      "path": "/api/leads/{leadId}",
+      "params": {
+        "leadId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Lead ID (UUID)."
+        }
+      }
+    },
+    {
+      "name": "list_customers",
+      "title": "List customers",
+      "description": "List customers, optionally those with a move service date in a window (dates as yyyyMMdd integers). Set IncludeOpportunityInfo to see each customer's opportunities. Answers 'who is moving next week?', 'which customers have service dates in March?'.",
+      "method": "GET",
+      "path": "/api/customers",
+      "params": {
+        "FromServiceDate": {
+          "in": "query",
+          "type": "integer",
+          "description": "Service date on or after, yyyyMMdd, e.g. 20261215."
+        },
+        "ToServiceDate": {
+          "in": "query",
+          "type": "integer",
+          "description": "Service date on or before, yyyyMMdd."
+        },
+        "IncludeOpportunityInfo": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include opportunity info with each customer."
+        },
+        "Page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number (default 1)."
+        },
+        "PageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results per page."
+        }
+      }
+    },
+    {
+      "name": "search_customers",
+      "title": "Find a customer",
+      "description": "Find customers by name, email or phone (at least 3 characters). Needs a Premium-tier API key. Answers 'find Jane Smith', 'who called from 555-123?'.",
+      "method": "GET",
+      "path": "/api/premium/customers/search",
+      "params": {
+        "searchQuery": {
+          "in": "query",
+          "type": "string",
+          "required": true,
+          "description": "Name, email or phone fragment (min 3 characters)."
+        }
+      }
+    },
+    {
+      "name": "get_customer_opportunities",
+      "title": "A customer's quotes and moves",
+      "description": "List the opportunities (quotes / moves) belonging to one customer. Answers 'what has Jane booked with us?', 'did she accept the quote?'.",
+      "method": "GET",
+      "path": "/api/customers/{customerId}/opportunities",
+      "params": {
+        "customerId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Customer ID (UUID)."
+        },
+        "Page": {
+          "in": "query",
+          "type": "integer",
+          "description": "Page number."
+        },
+        "PageSize": {
+          "in": "query",
+          "type": "integer",
+          "description": "Results per page."
+        }
+      }
+    },
+    {
+      "name": "get_opportunity",
+      "title": "Get quote / move details",
+      "description": "Get one opportunity (a quote that may become a booked move): status, dates, estimated and actual totals, assigned salesperson. Switch on Include flags for jobs/trip info, payments, tasks, charges or addresses. Answers 'what's the status of the Smith move?', 'what's the balance on this job?'.",
+      "method": "GET",
+      "path": "/api/opportunities/{opportunityId}",
+      "params": {
+        "opportunityId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Opportunity ID (UUID)."
+        },
+        "IncludeTripInfo": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include trip and job details."
+        },
+        "IncludePayments": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include payment records."
+        },
+        "IncludeJobAddresses": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include job stop addresses."
+        },
+        "IncludeTasks": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include tasks / to-dos."
+        },
+        "IncludeCharges": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include charge details on jobs."
+        }
+      }
+    },
+    {
+      "name": "find_quote_by_number",
+      "title": "Find by quote number",
+      "description": "Get an opportunity by the quote number the customer or office quotes (same Include flags as get_opportunity). Answers 'pull up quote 10234'.",
+      "method": "GET",
+      "path": "/api/opportunities/quote/{quoteNumber}",
+      "params": {
+        "quoteNumber": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Quote number."
+        },
+        "IncludeTripInfo": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include trip and job details."
+        },
+        "IncludePayments": {
+          "in": "query",
+          "type": "boolean",
+          "description": "Include payment records."
+        }
+      }
+    },
+    {
+      "name": "list_opportunity_jobs",
+      "title": "Jobs on a move",
+      "description": "List the jobs (move days, deliveries, storage) on an opportunity with dates and completion state. Answers 'when is the Smith move?', 'is the delivery done?'.",
+      "method": "GET",
+      "path": "/api/opportunities/{opportunityId}/jobs",
+      "params": {
+        "opportunityId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Opportunity ID (UUID)."
+        }
+      }
+    },
+    {
+      "name": "list_opportunity_payments",
+      "title": "Payments on a move",
+      "description": "List the payments recorded against an opportunity. Answers 'has the deposit come in?', 'what's still owed on this move?'.",
+      "method": "GET",
+      "path": "/api/payments/opportunities/{opportunityId}",
+      "params": {
+        "opportunityId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Opportunity ID (UUID)."
+        }
+      }
+    },
+    {
+      "name": "add_opportunity_note",
+      "title": "Log a note on a quote",
+      "description": "Log a note on an opportunity, e.g. 'customer prefers afternoon arrival, has a piano'. Needs a Premium-tier API key. Confirm the opportunity and the exact text with the user first.",
+      "method": "POST",
+      "path": "/api/premium/opportunities/{opportunityId}/communication/notes",
+      "params": {
+        "opportunityId": {
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "Opportunity ID (UUID)."
+        },
+        "notes": {
+          "in": "body",
+          "type": "string",
+          "required": true,
+          "description": "Note text (max 4000 characters)."
+        }
+      }
+    }
+  ]
+}

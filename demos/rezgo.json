@@ -1,0 +1,95 @@
+{
+  "product": "Rezgo",
+  "serverName": "rezgo",
+  "baseUrl": "https://api.rezgo.com/json",
+  "headers": { "Accept": "*/*" },
+  "auth": { "type": "query", "env": "REZGO_API_KEY", "param": "key" },
+  "tools": [
+    {
+      "name": "get_company_info",
+      "title": "Company info",
+      "description": "Get your company profile in Rezgo: name, contact details, currency, policies and the list of CMS pages. Answers 'what currency are we set up in?' and is a quick check that the connection works.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "company" }
+    },
+    {
+      "name": "list_tags",
+      "title": "List tour tags",
+      "description": "List the tags used across your tours and activities (e.g. 'nature', 'family'). Use these tags to browse inventory with search_tours.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "tags" }
+    },
+    {
+      "name": "search_tours",
+      "title": "Find tours and activities",
+      "description": "Search your tours and activities (items and their options). search_type 'smart' (default) matches name, tag or description; 'name', 'tag', 'uid' (item id) and 'com' (SKU/ID) are also supported. q supports * wildcards. Pass a date (Y-m-d, or 'start,end') to include availability and prices for that date range. Answers 'which sunset tours do we run?', 'what's open on Saturday?', 'what do we sell under the family tag?'.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "search" },
+      "params": {
+        "search_type": { "in": "query", "as": "t", "type": "string", "enum": ["smart", "name", "tag", "uid", "com"], "description": "What q matches against. Default smart." },
+        "q": { "in": "query", "type": "string", "description": "Search text, tag, item id or SKU depending on search_type. Wildcards (*) allowed." },
+        "date": { "in": "query", "as": "d", "type": "string", "description": "Single date 'YYYY-MM-DD' or range 'YYYY-MM-DD,YYYY-MM-DD' to return availability for." }
+      }
+    },
+    {
+      "name": "get_availability_calendar",
+      "title": "Month availability",
+      "description": "Get the availability calendar for one tour option for a month: which days are open, sold out or unavailable. Needs the option SKU (the 'com' id from search_tours). Set all_options to 1 to return every option of the same tour. Answers 'what days in July still have seats on the kayak tour?'.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "month" },
+      "params": {
+        "sku": { "in": "query", "as": "q", "type": "string", "required": true, "description": "SKU of the tour option (from search_tours)." },
+        "month": { "in": "query", "as": "d", "type": "string", "description": "Any date in the month, 'YYYY-MM-DD'. Defaults to the current month." },
+        "all_options": { "in": "query", "as": "g", "type": "integer", "description": "Set to 1 to return all options of the same tour." }
+      }
+    },
+    {
+      "name": "list_bookings_by_purchase_date",
+      "title": "Bookings made in a date range",
+      "description": "List bookings purchased between two dates (inclusive), with guest name, tour, tour date, party size, status (1 confirmed, 2 pending, 3 cancelled), total and amount paid. Answers 'what came in this week?', 'how many bookings did we get yesterday?', 'which bookings from last weekend are still pending?'. Guest contact details are returned, so only fetch what the user asked for.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "search_bookings", "t": "date_purchased" },
+      "params": {
+        "date_range": { "in": "query", "as": "q", "type": "string", "required": true, "description": "Start and end purchase dates, 'YYYY-MM-DD,YYYY-MM-DD'." }
+      }
+    },
+    {
+      "name": "find_booking_by_order_code",
+      "title": "Find booking by order code",
+      "description": "Look up all bookings on an order using the customer's order code (the confirmation code they quote). Answers 'what's on order R28A-4KX9?'.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "search_bookings", "t": "order_code" },
+      "params": {
+        "order_code": { "in": "query", "as": "q", "type": "string", "required": true, "description": "Customer order code." }
+      }
+    },
+    {
+      "name": "get_booking",
+      "title": "Get booking",
+      "description": "Get one booking by its booking number (trans_num): tour and date, party breakdown, guest details, forms answered, payments and balance owing, check-in status. Answers 'how much is still owed on booking 12345?', 'who is in booking 12345?'.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "search_bookings", "t": "trans_num" },
+      "params": {
+        "booking_number": { "in": "query", "as": "q", "type": "string", "required": true, "description": "Booking number (trans_num)." }
+      }
+    },
+    {
+      "name": "get_page",
+      "title": "Get a website page",
+      "description": "Get the content of one of your Rezgo CMS pages (e.g. 'contact', 'terms', 'about') by its uid. List the available page uids from get_company_info.",
+      "method": "GET",
+      "path": "",
+      "fixedQuery": { "transcode": "${REZGO_CID}", "i": "page" },
+      "params": {
+        "page_uid": { "in": "query", "as": "q", "type": "string", "required": true, "description": "Page uid, e.g. 'contact'." }
+      }
+    }
+  ]
+}

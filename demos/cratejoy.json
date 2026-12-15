@@ -1,0 +1,119 @@
+{
+  "product": "Cratejoy",
+  "serverName": "cratejoy",
+  "baseUrl": "https://api.cratejoy.com/v1",
+  "auth": { "type": "basic", "env": "CRATEJOY_CLIENT_SECRET", "basicFormat": "${CRATEJOY_CLIENT_ID}:{secret}" },
+  "tools": [
+    {
+      "name": "list_subscriptions",
+      "title": "Find subscriptions",
+      "description": "List subscriptions (subscribers). Filter by status (e.g. 'active', 'cancelled'; use the database enum values) and by date or any other property with the 'filters' object, e.g. {\"end_date__lt\": \"2026-12-31T00:00:00Z\", \"autorenew\": \"false\", \"customer.email\": \"jane@example.com\"}. Comparison suffixes: __eq, __ne, __lt, __le, __gt, __ge, __like, __ilike, __in, __nin, __is_null. Answers 'how many active subscribers do we have?', 'who cancelled this month?', 'which subscriptions end this month and won't renew?'.",
+      "method": "GET",
+      "path": "/subscriptions/",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "Subscription status, e.g. 'active' or 'cancelled'." },
+        "filters": { "in": "query", "spread": true, "type": "object", "description": "Extra filters as {property[__comparison]: value}. Properties: start_date, end_date, skipped_date, autorenew, billing_name, note, customer.email, customer.name." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "get_subscription",
+      "title": "Get subscription",
+      "description": "Get one subscription: status, billing plan, term, start/end dates, auto-renew flag, skipped date, customer and shipping address.",
+      "method": "GET",
+      "path": "/subscriptions/{id}",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Subscription ID." } }
+    },
+    {
+      "name": "list_customers",
+      "title": "Find customers",
+      "description": "List customers with order count, subscription count, lifetime revenue and location. Use filters to look someone up, e.g. {\"email\": \"jane@example.com\"} or {\"name__like\": \"%Smith\"}. Answers 'find Jane Smith', 'does this email have a subscription?', 'how many orders has she placed?'. Customer data is personal: only fetch what the user asked for.",
+      "method": "GET",
+      "path": "/customers/",
+      "params": {
+        "filters": { "in": "query", "spread": true, "type": "object", "description": "Filters as {property[__comparison]: value}. Properties: email, first_name, last_name, name, country, subscription_status, num_orders, total_revenue." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "get_customer",
+      "title": "Get customer",
+      "description": "Get one customer's profile: name, email, location, number of orders and subscriptions, total revenue and links to their subscriptions and orders.",
+      "method": "GET",
+      "path": "/customers/{id}/",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Customer ID (from list_customers)." } }
+    },
+    {
+      "name": "list_orders",
+      "title": "Find orders",
+      "description": "List orders with totals, financial status, fulfillment status and customer. Filter by date and status, e.g. {\"placed_at__gt\": \"2026-12-01T00:00:00Z\"} or {\"customer_id\": 586402305}. Answers 'what orders came in this week?', 'which orders were refunded?', 'what has this customer ordered?'.",
+      "method": "GET",
+      "path": "/orders/",
+      "params": {
+        "filters": { "in": "query", "spread": true, "type": "object", "description": "Filters as {property[__comparison]: value}. Properties: placed_at, financial_status, fulfillment_status, status, is_gift, is_renewal, customer_id, total_price." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "get_order",
+      "title": "Get order",
+      "description": "Get one order: line products, customer, totals, tax, shipping, refunds, gift info and notes.",
+      "method": "GET",
+      "path": "/orders/{id}",
+      "params": { "id": { "in": "path", "type": "string", "required": true, "description": "Order ID." } }
+    },
+    {
+      "name": "list_shipments",
+      "title": "Find shipments",
+      "description": "List shipments with status ('unshipped', 'shipped', ...), target ship date, tracking number and customer. Filter e.g. status 'unshipped' plus {\"target_at__lt\": \"2026-12-20T00:00:00Z\"}. Answers 'what still needs to ship this week?', 'which shipments have no tracking number?', 'has Jane's box shipped?'.",
+      "method": "GET",
+      "path": "/shipments/",
+      "params": {
+        "status": { "in": "query", "type": "string", "description": "Shipment status, e.g. 'unshipped' or 'shipped'." },
+        "filters": { "in": "query", "spread": true, "type": "object", "description": "Filters as {property[__comparison]: value}. Properties: target_at, adjusted_ordered_at, shipped_at, tracking_number, customer_id, is_gift." },
+        "limit": { "in": "query", "type": "integer", "description": "Page size." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "list_products",
+      "title": "List products",
+      "description": "List your products (subscription boxes and one-off items) with names, SKUs, weights and visibility. Answers 'what do we sell?'.",
+      "method": "GET",
+      "path": "/products/",
+      "params": {
+        "limit": { "in": "query", "type": "integer", "description": "Page size." },
+        "page": { "in": "query", "type": "integer", "description": "Page number." }
+      }
+    },
+    {
+      "name": "skip_subscription",
+      "title": "Skip or unskip a subscriber's next box",
+      "description": "Skip a subscriber's next shipment, or undo a skip. Always confirm the subscriber and the action with the user before calling.",
+      "method": "PUT",
+      "path": "/subscriptions/{id}/skip/",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Subscription ID." },
+        "skip": { "in": "body", "type": "string", "enum": ["true"], "description": "Pass 'true' to skip the next box." },
+        "unskip": { "in": "body", "type": "string", "enum": ["true"], "description": "Pass 'true' to remove an existing skip." }
+      }
+    },
+    {
+      "name": "add_shipment_tracking",
+      "title": "Add tracking and mark shipped",
+      "description": "Add a tracking number to a shipment and mark it shipped. Cratejoy emails the customer when the status becomes 'shipped'. Always confirm the shipment, tracking number and carrier with the user before calling.",
+      "method": "PUT",
+      "path": "/shipments/{id}/",
+      "params": {
+        "id": { "in": "path", "type": "string", "required": true, "description": "Shipment ID." },
+        "tracking_number": { "in": "body", "type": "string", "required": true, "description": "Carrier tracking number." },
+        "carrier_name": { "in": "body", "type": "string", "description": "Carrier, e.g. 'USPS'." },
+        "tracking_link": { "in": "body", "type": "string", "description": "Tracking URL." },
+        "status": { "in": "body", "type": "string", "enum": ["shipped"], "required": true, "description": "Must be 'shipped' to notify the customer." }
+      }
+    }
+  ]
+}
